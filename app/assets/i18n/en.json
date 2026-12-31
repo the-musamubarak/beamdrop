@@ -314,6 +314,20 @@
   "webReceivePage": {
     "title": "Receive via link"
   },
+  "connectPage": {
+    "title": "Connect to any phone",
+    "receive": "Receive files",
+    "send": "Send files",
+    "stepNetwork": "Connect the other phone to the same Wi-Fi, or to this phone's hotspot.",
+    "stepScan": "Scan this code with its camera. No app needed.",
+    "stepReceive": "Choose the files to send in the browser that opens.",
+    "stepSend": "Accept the request here, then download the files in the browser that opens.",
+    "noNetwork": "Connect to Wi-Fi or turn on your hotspot. The code appears here automatically.",
+    "otherAddresses": "Not working? Try another address:",
+    "options": "Security and options",
+    "unencryptedHint": "This connection is not encrypted. Use a network you trust.",
+    "changeFiles": "Change files"
+  },
   "aboutPage": {
     "title": "About BeamDrop",
     "description": [

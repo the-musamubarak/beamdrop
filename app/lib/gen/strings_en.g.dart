@@ -63,6 +63,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
   late final Translations$progressPage$en progressPage = Translations$progressPage$en.internal(_root);
   late final Translations$webSharePage$en webSharePage = Translations$webSharePage$en.internal(_root);
   late final Translations$webReceivePage$en webReceivePage = Translations$webReceivePage$en.internal(_root);
+  late final Translations$connectPage$en connectPage = Translations$connectPage$en.internal(_root);
   late final Translations$aboutPage$en aboutPage = Translations$aboutPage$en.internal(_root);
   late final Translations$donationPage$en donationPage = Translations$donationPage$en.internal(_root);
   late final Translations$changelogPage$en changelogPage = Translations$changelogPage$en.internal(_root);
@@ -586,6 +587,51 @@ class Translations$webReceivePage$en {
 
   /// en: 'Receive via link'
   String get title => 'Receive via link';
+}
+
+// Path: connectPage
+class Translations$connectPage$en {
+  Translations$connectPage$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Connect to any phone'
+  String get title => 'Connect to any phone';
+
+  /// en: 'Receive files'
+  String get receive => 'Receive files';
+
+  /// en: 'Send files'
+  String get send => 'Send files';
+
+  /// en: 'Connect the other phone to the same Wi-Fi, or to this phone's hotspot.'
+  String get stepNetwork => 'Connect the other phone to the same Wi-Fi, or to this phone\'s hotspot.';
+
+  /// en: 'Scan this code with its camera. No app needed.'
+  String get stepScan => 'Scan this code with its camera. No app needed.';
+
+  /// en: 'Choose the files to send in the browser that opens.'
+  String get stepReceive => 'Choose the files to send in the browser that opens.';
+
+  /// en: 'Accept the request here, then download the files in the browser that opens.'
+  String get stepSend => 'Accept the request here, then download the files in the browser that opens.';
+
+  /// en: 'Connect to Wi-Fi or turn on your hotspot. The code appears here automatically.'
+  String get noNetwork => 'Connect to Wi-Fi or turn on your hotspot. The code appears here automatically.';
+
+  /// en: 'Not working? Try another address:'
+  String get otherAddresses => 'Not working? Try another address:';
+
+  /// en: 'Security and options'
+  String get options => 'Security and options';
+
+  /// en: 'This connection is not encrypted. Use a network you trust.'
+  String get unencryptedHint => 'This connection is not encrypted. Use a network you trust.';
+
+  /// en: 'Change files'
+  String get changeFiles => 'Change files';
 }
 
 // Path: aboutPage

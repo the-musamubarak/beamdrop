@@ -1,3 +1,9 @@
+## 1.1.0 (2026-12-31)
+
+- feat: new "Connect to any phone" screen with a QR code, for phones without the app
+- fix: return to the QR code after Quick Save instead of leaving the link mode on
+- fix: find the hotspot address without reopening the screen, and prefer it over mobile data
+
 ## 1.0.0 (2026-12-31)
 
 First BeamDrop release, based on LocalSend 1.19.2.

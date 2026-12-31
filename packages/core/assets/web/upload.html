@@ -23,8 +23,8 @@
         }
 
         #content.drag-over {
-            border-color: #00796B;
-            background-color: #E0F2F1;
+            border-color: #CF3F1C;
+            background-color: #FFF0EB;
         }
 
         #upload-button {
@@ -33,14 +33,14 @@
             font-family: inherit;
             font-size: 1.5em;
             color: #FFFFFF;
-            background-color: #00796B;
+            background-color: #CF3F1C;
             border: none;
             border-radius: 0.5em;
             cursor: pointer;
         }
 
         #upload-button:hover {
-            background-color: #009688;
+            background-color: #B23414;
         }
 
         #status-text {
@@ -60,6 +60,13 @@
         #drop-hint {
             margin-top: 0.75em;
             color: #616161;
+        }
+
+        /* Phones have no drag and drop. */
+        @media (hover: none) {
+            #drop-hint {
+                display: none !important;
+            }
         }
     </style>
 </head>

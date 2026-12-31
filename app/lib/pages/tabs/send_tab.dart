@@ -222,6 +222,14 @@ class SendTab extends StatelessWidget {
             }),
             const SizedBox(height: 10),
             Center(
+              child: OutlinedButton.icon(
+                onPressed: () async => vm.onTapSendMode(context, SendMode.link),
+                icon: const Icon(Icons.qr_code_2),
+                label: Text(t.connectPage.title),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Center(
               child: TextButton(
                 onPressed: () async {
                   await context.push(() => const TroubleshootPage());

@@ -103,12 +103,12 @@ class _ReceiveTabState extends State<ReceiveTab> {
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
                     child: Center(
-                      child: OutlinedButton.icon(
+                      child: FilledButton.icon(
                         onPressed: () async {
                           await context.global.dispatchAsync(NavigateAction.push(const WebSharePage()));
                         },
-                        icon: Icon(Icons.language),
-                        label: Text(t.receiveTab.link),
+                        icon: const Icon(Icons.qr_code_2),
+                        label: Text(t.connectPage.title),
                       ),
                     ),
                   ),
