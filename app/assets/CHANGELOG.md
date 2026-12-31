@@ -1,3 +1,10 @@
+## 1.2.0 (2026-12-31)
+
+- feat: redesigned browser pages for phones without the app, with live progress, speed and a cancel button
+- feat: save all received files at once in the browser
+- feat: enter the PIN on the page instead of in a browser popup
+- fix: delete the incomplete file when a transfer is cancelled or interrupted
+
 ## 1.1.0 (2026-12-31)
 
 - feat: new "Connect to any phone" screen with a QR code, for phones without the app

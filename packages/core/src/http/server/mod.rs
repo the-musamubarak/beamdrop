@@ -643,6 +643,8 @@ async fn handle_request_inner(mut req: Request<Incoming>) -> Result<Response<Box
 
     match (req.method(), req.uri().path()) {
         (&Method::GET, "/") => Ok(web::index(&state)),
+        (&Method::GET, "/app.css") => Ok(web::stylesheet()),
+        (&Method::GET, "/font.woff2") => Ok(web::font()),
         (&Method::GET, "/i18n.json") => web::i18n(&state),
         (&Method::POST, "/api/localsend/v2/prepare-download") => {
             web::prepare_download(req, state, client_info).await

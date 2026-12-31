@@ -126,12 +126,14 @@ pub(crate) async fn save_req_to_target(
             result_tx,
             progress_tx,
         } => {
+            let incomplete_path = path.clone();
             let (binary_tx, result_rx) = spawn_file_writer(
                 async move {
                     tokio::fs::File::create(&path)
                         .await
                         .map_err(|e| format!("Failed to create {}: {e}", path.display()))
                 },
+                Some(incomplete_path),
                 file_size,
                 progress_tx,
                 timestamps,
@@ -153,6 +155,7 @@ pub(crate) async fn save_req_to_target(
                     let std_file = unsafe { std::fs::File::from_raw_fd(fd) };
                     Ok(tokio::fs::File::from_std(std_file))
                 },
+                None,
                 file_size,
                 progress_tx,
                 timestamps,
@@ -248,9 +251,13 @@ pub(crate) async fn save_req_to_target(
 
 /// Spawns a task that writes incoming chunks to a file provided by `open`.
 ///
+/// If the file could be opened but not be written completely, e.g. because the
+/// sender cancelled, the file at `incomplete_path` is deleted. A retry creates it again.
+///
 /// Returns the sender for the binary chunks and a receiver for the final result.
 fn spawn_file_writer(
     open: impl Future<Output = Result<tokio::fs::File, String>> + Send + 'static,
+    incomplete_path: Option<PathBuf>,
     expected_size: u64,
     progress_tx: Option<mpsc::Sender<u64>>,
     timestamps: FileTimestamps,
@@ -259,9 +266,26 @@ fn spawn_file_writer(
     let (internal_tx, internal_rx) = oneshot::channel::<Result<(), String>>();
 
     tokio::spawn(async move {
-        let result =
-            write_file_from_receiver(open, expected_size, &mut binary_rx, progress_tx, timestamps)
+        let result = match open.await {
+            Ok(file) => {
+                let result = write_file_from_receiver(
+                    file,
+                    expected_size,
+                    &mut binary_rx,
+                    progress_tx,
+                    timestamps,
+                )
                 .await;
+                if let (Err(_), Some(path)) = (&result, incomplete_path) {
+                    if let Err(e) = tokio::fs::remove_file(&path).await {
+                        tracing::warn!("Could not delete incomplete {}: {e}", path.display());
+                    }
+                }
+                result
+            }
+            // Nothing was written, so a file that is already there must stay.
+            Err(err) => Err(err),
+        };
         // Unblock the request handler if it is still sending chunks.
         binary_rx.close();
         let _ = internal_tx.send(result);
@@ -270,7 +294,7 @@ fn spawn_file_writer(
     (binary_tx, internal_rx)
 }
 
-/// Writes all chunks received on `rx` to the file provided by `open`.
+/// Writes all chunks received on `rx` to `file`.
 ///
 /// Fails if the total number of written bytes does not match `expected_size`
 /// (e.g. the sender disconnected mid-transfer).
@@ -282,7 +306,7 @@ fn spawn_file_writer(
 /// file. This happens on the still-open handle: an Android file descriptor has
 /// no path to address the file by afterwards.
 async fn write_file_from_receiver(
-    open: impl Future<Output = Result<tokio::fs::File, String>>,
+    file: tokio::fs::File,
     expected_size: u64,
     rx: &mut mpsc::Receiver<Bytes>,
     progress_tx: Option<mpsc::Sender<u64>>,
@@ -290,7 +314,7 @@ async fn write_file_from_receiver(
 ) -> Result<(), String> {
     use tokio::io::AsyncWriteExt;
 
-    let mut file = tokio::io::BufWriter::with_capacity(WRITE_BUFFER_SIZE, open.await?);
+    let mut file = tokio::io::BufWriter::with_capacity(WRITE_BUFFER_SIZE, file);
     let mut written: u64 = 0;
     while let Some(chunk) = rx.recv().await {
         written += chunk.len() as u64;

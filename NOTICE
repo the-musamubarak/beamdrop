@@ -7,3 +7,6 @@ It was forked at commit 0ec50e5. Files in this repository have been changed from
 original; the git history after that commit lists the changes.
 
 BeamDrop is not affiliated with or endorsed by the LocalSend project.
+
+The web pages embed the Gabarito typeface, Copyright 2023 The Gabarito Project Authors,
+under the SIL Open Font License 1.1 (packages/core/assets/web/font-LICENSE.txt).

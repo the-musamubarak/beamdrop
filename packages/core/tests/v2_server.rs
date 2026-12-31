@@ -794,6 +794,59 @@ async fn test_upload_saved_to_path_by_server() {
     let _ = tokio::fs::remove_dir_all(&save_dir).await;
 }
 
+/// A sender that stops mid-transfer must not leave half a file behind.
+#[tokio::test]
+async fn test_incomplete_upload_is_deleted() {
+    use tokio::io::AsyncWriteExt;
+
+    let save_dir = std::env::temp_dir().join(format!("localsend-test-{}", uuid::Uuid::new_v4()));
+    tokio::fs::create_dir_all(&save_dir).await.unwrap();
+
+    let server = start_test_server(None, true, Some(save_dir.clone())).await;
+    let client = LsHttpClientV2::try_new_without_cert().unwrap();
+    let response = client
+        .prepare_upload(
+            ProtocolType::Http,
+            "127.0.0.1",
+            server.port,
+            None,
+            prepare_upload_request(&[file_dto("file-a", "a.bin", 100_000)]),
+            None,
+            CancellationToken::new(),
+        )
+        .await
+        .unwrap()
+        .response
+        .unwrap();
+
+    let mut connection = tokio::net::TcpStream::connect(("127.0.0.1", server.port))
+        .await
+        .unwrap();
+    let head = format!(
+        "POST /api/localsend/v2/upload?sessionId={}&fileId=file-a&token={} HTTP/1.1\r\nHost: localhost\r\nContent-Length: 100000\r\n\r\n",
+        response.session_id, response.files["file-a"],
+    );
+    connection.write_all(head.as_bytes()).await.unwrap();
+    connection.write_all(&[7; 50_000]).await.unwrap();
+
+    let path = save_dir.join("file-a");
+    wait_until_exists(&path, true).await;
+    drop(connection);
+    wait_until_exists(&path, false).await;
+
+    let _ = tokio::fs::remove_dir_all(&save_dir).await;
+}
+
+async fn wait_until_exists(path: &std::path::Path, exists: bool) {
+    for _ in 0..100 {
+        if path.exists() == exists {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    panic!("expected exists={exists} for {}", path.display());
+}
+
 /// A source file the sender cannot read must fail the upload instead of being
 /// sent as an empty body.
 ///

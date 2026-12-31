@@ -67,6 +67,8 @@ pub enum WebDownloadEvent {
 
 const DOWNLOAD_HTML: &str = include_str!("../../../assets/web/download.html");
 const UPLOAD_HTML: &str = include_str!("../../../assets/web/upload.html");
+const APP_CSS: &str = include_str!("../../../assets/web/app.css");
+const FONT_WOFF2: &[u8] = include_bytes!("../../../assets/web/font.woff2");
 const ERROR_403_HTML: &str = include_str!("../../../assets/web/error-403.html");
 
 /// Characters that are percent-encoded in the content-disposition file name.
@@ -474,12 +476,22 @@ fn require_web(state: &AppState) -> Result<Arc<WebDownloadState>, AppError> {
     ))
 }
 
+/// The stylesheet shared by the web pages.
+pub(crate) fn stylesheet() -> Response<BoxedBody> {
+    html_response(StatusCode::OK, APP_CSS, "text/css; charset=utf-8")
+}
+
+/// The typeface of the web pages.
+pub(crate) fn font() -> Response<BoxedBody> {
+    html_response(StatusCode::OK, FONT_WOFF2, "font/woff2")
+}
+
 fn html_response(
     status: StatusCode,
-    content: &str,
+    content: impl Into<Vec<u8>>,
     content_type: &'static str,
 ) -> Response<BoxedBody> {
-    let mut response = Response::new(full_body(content.to_owned()));
+    let mut response = Response::new(full_body(content.into()));
     *response.status_mut() = status;
     response.headers_mut().insert(
         http::header::CONTENT_TYPE,

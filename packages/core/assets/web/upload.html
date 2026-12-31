@@ -1,106 +1,134 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#FF6240">
+    <meta name="format-detection" content="telephone=no">
     <title>BeamDrop</title>
+    <link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/app.css">
     <style>
-        body {
-            font-family: sans-serif, system-ui;
-            margin: 0;
-            line-height: 1.5;
-            text-align: center;
+        /* The transfer fills the screen: a navy copy of the message is revealed from the bottom. */
+        .fill {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: var(--navy);
+            color: var(--white);
+            -webkit-clip-path: inset(100% 0 0 0);
+            clip-path: inset(100% 0 0 0);
+            transition: -webkit-clip-path 0.3s linear, clip-path 0.3s linear;
         }
 
-        #content {
-            box-sizing: border-box;
-            width: 100%;
-            max-width: 400px;
-            margin: 15vh auto 0;
-            padding: 1em;
-            border: 2px dashed transparent;
-            border-radius: 0.5em;
+        .fill .mark { fill: #1C2450; stroke: #1C2450; }
+
+        .percent {
+            font-size: 40vw;
+            font-size: min(44vw, 280px);
+            font-weight: 800;
+            line-height: 0.85;
+            letter-spacing: -0.05em;
+            margin-left: -0.04em;
+            font-variant-numeric: tabular-nums;
         }
 
-        #content.drag-over {
-            border-color: #CF3F1C;
-            background-color: #FFF0EB;
+        .percent small { margin-left: 0.12em; font-size: 0.4em; letter-spacing: 0; }
+        .progress h1 { margin-top: 28px; font-size: 32px; letter-spacing: -0.015em; }
+        .progress .note { margin-top: 8px; min-height: 54px; }
+
+        /* Room for the cancel button, which sits above both copies. */
+        .progress .message { margin-bottom: 108px; }
+
+        .front { z-index: 1; }
+        .transferring .front { pointer-events: none; }
+        .transferring .front .actions { pointer-events: auto; }
+        .transferring .front .brand { visibility: hidden; }
+        .transferring .front .message { visibility: hidden; }
+        #cancel { background: var(--white); color: var(--navy); box-shadow: none; }
+
+        .done .front { color: var(--white); }
+        .done #choose { background: var(--orange); color: var(--navy); }
+        .done .fill .progress { visibility: hidden; }
+        .done .fill .mark { fill: var(--orange); stroke: var(--orange); animation: arrive 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        @keyframes arrive {
+            from { transform: translate(-90vh, 90vh); }
         }
 
-        #upload-button {
-            width: 100%;
-            padding: 1em;
-            font-family: inherit;
-            font-size: 1.5em;
-            color: #FFFFFF;
-            background-color: #CF3F1C;
-            border: none;
-            border-radius: 0.5em;
-            cursor: pointer;
-        }
+        #drop-hint { margin-top: 16px; }
+        .drag-over #choose { box-shadow: 0 0 0 6px var(--white); }
 
-        #upload-button:hover {
-            background-color: #B23414;
-        }
-
-        #status-text {
-            display: none;
-            font-size: 1.5em;
-        }
-
-        #status-text.error {
-            color: #C62828;
-        }
-
-        #progress-text {
-            display: none;
-            font-size: 1.5em;
-        }
-
-        #drop-hint {
-            margin-top: 0.75em;
-            color: #616161;
-        }
-
-        /* Phones have no drag and drop. */
         @media (hover: none) {
-            #drop-hint {
-                display: none !important;
-            }
+            #drop-hint { display: none; }
         }
     </style>
 </head>
 <body>
-<noscript>
-    BeamDrop requires JavaScript, which is currently disabled. Please enable it and try again.
-</noscript>
+<svg class="mark" viewBox="209 308 1531 1531" aria-hidden="true"><path fill-rule="evenodd" d="M209 1839 743.8 619.2A520 520 0 1 1 1428.8 1304.2ZM1220 613a215 215 0 1 0 0 430 215 215 0 1 0 0-430Z"/><line x1="560" y1="760" x2="277" y2="1043"/><line x1="1290" y1="1490" x2="1007" y2="1773"/></svg>
 
-<h1 style="padding: 0.5em">BeamDrop</h1>
-<div id="content">
-    <button id="upload-button" type="button">Upload</button>
-    <p id="drop-hint">Place items to share.</p>
-    <input id="file-input" type="file" multiple style="display: none">
-    <p id="status-text"></p>
-    <p id="progress-text"></p>
+<div class="screen progress" id="progress-base" aria-hidden="true" hidden style="position: fixed; top: 0; right: 0; left: 0">
+    <div class="brand"><svg viewBox="209 308 1531 1531" aria-hidden="true"><path fill-rule="evenodd" d="M209 1839 743.8 619.2A520 520 0 1 1 1428.8 1304.2ZM1220 613a215 215 0 1 0 0 430 215 215 0 1 0 0-430Z"/><line x1="560" y1="760" x2="277" y2="1043"/><line x1="1290" y1="1490" x2="1007" y2="1773"/></svg>BeamDrop</div>
+    <div class="message">
+        <p class="percent"><span class="js-percent">0</span><small>%</small></p>
+        <h1 class="js-title"></h1>
+        <p class="note js-detail"></p>
+    </div>
 </div>
+<div class="fill" id="fill" aria-hidden="true">
+    <svg class="mark" viewBox="209 308 1531 1531" aria-hidden="true"><path fill-rule="evenodd" d="M209 1839 743.8 619.2A520 520 0 1 1 1428.8 1304.2ZM1220 613a215 215 0 1 0 0 430 215 215 0 1 0 0-430Z"/><line x1="560" y1="760" x2="277" y2="1043"/><line x1="1290" y1="1490" x2="1007" y2="1773"/></svg>
+    <div class="screen progress">
+        <div class="brand"><svg viewBox="209 308 1531 1531" aria-hidden="true"><path fill-rule="evenodd" d="M209 1839 743.8 619.2A520 520 0 1 1 1428.8 1304.2ZM1220 613a215 215 0 1 0 0 430 215 215 0 1 0 0-430Z"/><line x1="560" y1="760" x2="277" y2="1043"/><line x1="1290" y1="1490" x2="1007" y2="1773"/></svg>BeamDrop</div>
+        <div class="message">
+            <p class="percent"><span class="js-percent">0</span><small>%</small></p>
+            <h1 class="js-title"></h1>
+            <p class="note js-detail"></p>
+        </div>
+    </div>
+</div>
+
+<main class="screen front">
+    <div class="brand"><svg viewBox="209 308 1531 1531" aria-hidden="true"><path fill-rule="evenodd" d="M209 1839 743.8 619.2A520 520 0 1 1 1428.8 1304.2ZM1220 613a215 215 0 1 0 0 430 215 215 0 1 0 0-430Z"/><line x1="560" y1="760" x2="277" y2="1043"/><line x1="1290" y1="1490" x2="1007" y2="1773"/></svg>BeamDrop</div>
+    <div class="message" aria-live="polite">
+        <h1 id="title"></h1>
+        <p class="note" id="note"><noscript>BeamDrop needs JavaScript. Turn it on in your browser settings, then reload this page.</noscript></p>
+    </div>
+    <form class="pin" id="pin-form" hidden>
+        <input id="pin-input" type="text" inputmode="numeric" autocomplete="off" aria-label="PIN">
+        <button type="submit">Continue</button>
+    </form>
+    <div class="actions">
+        <button id="retry" type="button" hidden>Try again</button>
+        <button id="choose" type="button" hidden>Choose files</button>
+        <button id="choose-media" class="quiet" type="button" hidden>Photos and videos</button>
+        <button id="cancel" class="quiet" type="button" hidden>Cancel</button>
+        <p id="drop-hint" hidden>You can also drop files anywhere on this page.</p>
+    </div>
+    <input id="file-input" type="file" multiple hidden>
+    <input id="media-input" type="file" accept="image/*,video/*" multiple hidden>
+</main>
 
 <script>
     var BASE_URL = '/api/localsend/v2';
 
+    // Texts sent by the app in its own language. The rest of this page is English only.
     var i18n = {};
-    var queryParams = location.search.slice(1).split('&');
+    var device = 'the other phone';
     var pin = null;
-    var uploading = false;
-    // dragenter/dragleave fire for every nested element, so the drop zone is only left when this reaches zero.
-    var dragDepth = 0;
 
-    // Parse query parameters manually for IE
+    var queryParams = location.search.slice(1).split('&');
     for (var i = 0; i < queryParams.length; i++) {
       var pair = queryParams[i].split('=');
       if (pair[0] === 'pin') {
         pin = decodeURIComponent(pair[1]);
         break;
       }
+    }
+
+    function $(id) {
+      return document.getElementById(id);
     }
 
     function makeRequest(url, method, body, callback) {
@@ -112,120 +140,149 @@
         }
       };
       xhr.send(body);
+      return xhr;
     }
 
-    function fetchI18n(then) {
-      makeRequest('/i18n.json', 'GET', null, function (response) {
-        if (response.status !== 200) {
-          alert('Could not load translations. Please reload the page to try again.');
-          return;
+    // Loads the texts and the name of the phone. The page still works without them.
+    function loadContext(then) {
+      var open = 2;
+      function done() {
+        if (--open === 0) {
+          then();
         }
+      }
+      makeRequest('/i18n.json', 'GET', null, function (response) {
         try {
           i18n = JSON.parse(response.responseText);
-        } catch (e) {
-          alert('Could not parse translations. Please reload the page to try again.');
-          return;
-        }
-        if (i18n.dropHint) {
-          document.getElementById('drop-hint').innerText = i18n.dropHint;
-        }
-        then();
+        } catch (e) {}
+        done();
+      });
+      makeRequest(BASE_URL + '/info', 'GET', null, function (response) {
+        try {
+          device = JSON.parse(response.responseText).alias || device;
+        } catch (e) {}
+        done();
       });
     }
 
-    function setButtonVisible(visible) {
-      document.getElementById('upload-button').style.display = visible ? 'block' : 'none';
-      document.getElementById('drop-hint').style.display = visible ? 'block' : 'none';
-    }
-
-    function setDragOver(active) {
-      document.getElementById('content').className = active ? 'drag-over' : '';
-    }
-
-    function isFileDrag(e) {
-      var types = e.dataTransfer && e.dataTransfer.types;
-      if (!types) {
-        return false;
+    function formatBytes(bytes) {
+      var units = ['B', 'KB', 'MB', 'GB', 'TB'];
+      var unit = 0;
+      while (bytes >= 1024 && unit < units.length - 1) {
+        bytes /= 1024;
+        unit++;
       }
-      for (var i = 0; i < types.length; i++) {
-        if (types[i] === 'Files') {
-          return true;
-        }
-      }
-      return false;
+      return (unit === 0 || bytes >= 100 ? Math.round(bytes) : bytes.toFixed(1)) + ' ' + units[unit];
     }
 
-    function getDroppedFiles(dataTransfer) {
-      var files = [];
-      var items = dataTransfer.items;
-      if (items && items.length > 0 && items[0].webkitGetAsEntry) {
-        for (var i = 0; i < items.length; i++) {
-          // Directories cannot be read as blobs, so uploading them would fail midway; skip them.
-          var entry = items[i].webkitGetAsEntry();
-          if (entry && entry.isDirectory) {
-            continue;
-          }
-          var file = items[i].getAsFile();
-          if (file) {
-            files.push(file);
-          }
+    function countFiles(count) {
+      return count + (count === 1 ? ' file' : ' files');
+    }
+
+    function askPin(isRetry, then) {
+      show('pin', i18n.enterPin || 'Enter PIN', (isRetry ? (i18n.invalidPin || 'Invalid PIN') + '. ' : '') + 'It is shown on ' + device + '.');
+      $('pin-input').value = '';
+      $('pin-input').focus();
+      $('pin-form').onsubmit = function (e) {
+        e.preventDefault();
+        var value = $('pin-input').value;
+        if (value) {
+          pin = value;
+          then();
         }
+      };
+    }
+
+    var state = 'ready';
+    var files = [];
+    var totalBytes = 0;
+    var sessionId = null;
+    var currentRequest = null;
+    var cancelled = false;
+    // dragenter/dragleave fire for every nested element, so the drop zone is only left when this reaches zero.
+    var dragDepth = 0;
+
+    function show(newState, title, note) {
+      state = newState;
+      document.body.className = newState;
+      $('title').textContent = title;
+      $('note').textContent = note || '';
+
+      var idle = newState === 'ready' || newState === 'done';
+      $('pin-form').hidden = newState !== 'pin';
+      $('retry').hidden = newState !== 'failed';
+      $('choose').hidden = !idle;
+      $('choose').textContent = newState === 'done' ? 'Send more files' : 'Choose files';
+      $('choose-media').hidden = newState !== 'ready';
+      $('drop-hint').hidden = newState !== 'ready';
+      $('cancel').textContent = newState === 'failed' ? 'Start over' : 'Cancel';
+      $('cancel').hidden = newState === 'done' || newState === 'ready';
+      $('progress-base').hidden = newState !== 'transferring';
+      setFill(newState === 'done' ? 1 : 0);
+      document.querySelector('meta[name=theme-color]').content = newState === 'done' ? '#121838' : '#FF6240';
+      window.onbeforeunload = newState === 'transferring' ? function () { return true; } : null;
+    }
+
+    function setFill(fraction) {
+      var clip = 'inset(' + (100 - fraction * 100) + '% 0 0 0)';
+      $('fill').style.webkitClipPath = clip;
+      $('fill').style.clipPath = clip;
+    }
+
+    // Writes to both copies of the progress message.
+    function setAll(selector, text) {
+      var elements = document.querySelectorAll(selector);
+      for (var i = 0; i < elements.length; i++) {
+        elements[i].textContent = text;
+      }
+    }
+
+    function showReady() {
+      show('ready', 'Send files to ' + device, 'They go straight to that phone over Wi-Fi, without using your data.');
+    }
+
+    function fail(title, note) {
+      sessionId = null;
+      show('failed', title, note);
+    }
+
+    function failWithStatus(status) {
+      if (status === 401) {
+        askPin(pin !== null, prepareUpload);
+      } else if (status === 403 || status === 204) {
+        fail('Not accepted', device + ' declined the files. Ask them to tap Accept, then try again.');
+      } else if (status === 409) {
+        fail(device + ' is busy', 'Another transfer is running. Try again when it has finished.');
+      } else if (status === 429) {
+        fail(i18n.tooManyAttempts || 'Too many attempts', 'Ask for a new code on ' + device + ', then scan it.');
+      } else if (status === 0) {
+        fail('Connection lost', 'Keep both phones on the same Wi-Fi or hotspot, and BeamDrop open on ' + device + '.');
       } else {
-        for (var i = 0; i < dataTransfer.files.length; i++) {
-          files.push(dataTransfer.files[i]);
-        }
+        fail('The transfer stopped', device + ' could not save the files (error ' + status + '). Check its free space, then try again.');
       }
-      return files;
-    }
-
-    function showStatus(text, isError) {
-      var statusText = document.getElementById('status-text');
-      statusText.style.display = text ? 'block' : 'none';
-      statusText.className = isError ? 'error' : '';
-      statusText.innerText = text;
-    }
-
-    function showProgress(finished, total) {
-      var progressText = document.getElementById('progress-text');
-      progressText.style.display = 'block';
-      progressText.innerText = finished + '/' + total + ' file(s)';
-    }
-
-    function hideProgress() {
-      document.getElementById('progress-text').style.display = 'none';
-    }
-
-    // Ends the upload flow: keeps the error visible and lets the user try again.
-    function finishWithError(text) {
-      uploading = false;
-      showStatus(text, true);
-      setButtonVisible(true);
-    }
-
-    // Ends the upload flow after all files have been sent.
-    function finishWithSuccess() {
-      uploading = false;
-      showStatus('');
-      setButtonVisible(true);
     }
 
     function startUpload(fileList) {
-      uploading = true;
-      setButtonVisible(false);
-      hideProgress();
-      showStatus(i18n.waiting);
-
-      var selectedFiles = {};
-      var filesDto = {};
+      files = [];
+      totalBytes = 0;
       for (var i = 0; i < fileList.length; i++) {
-        var file = fileList[i];
-        var fileId = String(i);
-        selectedFiles[fileId] = file;
-        filesDto[fileId] = {
-          id: fileId,
-          fileName: file.name,
-          size: file.size,
-          fileType: file.type || 'application/octet-stream'
+        files.push(fileList[i]);
+        totalBytes += fileList[i].size;
+      }
+      prepareUpload();
+    }
+
+    function prepareUpload() {
+      cancelled = false;
+      show('waiting', 'Tap Accept on ' + device, countFiles(files.length) + ' ready to send, ' + formatBytes(totalBytes) + '.');
+
+      var filesDto = {};
+      for (var i = 0; i < files.length; i++) {
+        filesDto[i] = {
+          id: String(i),
+          fileName: files[i].name,
+          size: files[i].size,
+          fileType: files[i].type || 'application/octet-stream'
         };
       }
 
@@ -242,89 +299,93 @@
         files: filesDto
       });
 
-      prepareUpload(body, selectedFiles, true);
-    }
-
-    function prepareUpload(body, selectedFiles, firstAttempt) {
-      var url = BASE_URL + '/prepare-upload';
-      if (pin) {
-        url += '?pin=' + encodeURIComponent(pin);
-      }
-
-      makeRequest(url, 'POST', body, function (response) {
-        if (response.status === 401) {
-          var newPin = prompt(i18n.enterPin + (firstAttempt ? '' : '\n' + i18n.invalidPin));
-          if (!newPin) {
-            finishWithError(i18n.invalidPin);
-            return;
-          }
-          pin = newPin;
-          prepareUpload(body, selectedFiles, false);
+      var url = BASE_URL + '/prepare-upload' + (pin ? '?pin=' + encodeURIComponent(pin) : '');
+      currentRequest = makeRequest(url, 'POST', body, function (response) {
+        if (cancelled) {
           return;
         }
-
-        if (response.status === 429) {
-          finishWithError(i18n.tooManyAttempts);
-          return;
-        }
-
-        if (response.status === 403) {
-          finishWithError(i18n.uploadRejected);
-          return;
-        }
-
-        if (response.status === 409) {
-          finishWithError(i18n.busy);
-          return;
-        }
-
-        if (response.status === 204) {
-          // The recipient accepted the request but declined every file.
-          finishWithError(i18n.uploadRejected);
-          return;
-        }
-
         if (response.status !== 200) {
-          finishWithError(errorText(response.status));
+          failWithStatus(response.status);
           return;
         }
-
         var data = JSON.parse(response.responseText);
-        uploadFiles(data.sessionId, data.files, selectedFiles);
+        sessionId = data.sessionId;
+        uploadFiles(data.files);
       });
     }
 
-    function uploadFiles(sessionId, tokens, selectedFiles) {
-      var fileIds = getKeys(tokens);
-      var total = fileIds.length;
+    // Sends the accepted files one after another. The recipient may have accepted only some of them.
+    function uploadFiles(tokens) {
+      var fileIds = Object.keys(tokens);
+      var bytes = 0;
+      for (var i = 0; i < fileIds.length; i++) {
+        bytes += files[fileIds[i]].size;
+      }
+      var sentBefore = 0;
+      var startedAt = Date.now();
 
-      showStatus('');
-      showProgress(0, total);
+      show('transferring', '', '');
+      setAll('.js-title', 'Sending ' + countFiles(fileIds.length));
+      update(0);
+
+      function update(sentOfFile) {
+        var sent = Math.min(sentBefore + sentOfFile, bytes);
+        var fraction = bytes ? sent / bytes : 0;
+        var seconds = (Date.now() - startedAt) / 1000;
+        // 100 is only shown once the recipient has confirmed the last file.
+        setAll('.js-percent', Math.min(99, Math.floor(fraction * 100)));
+        setAll('.js-detail', formatBytes(sent) + ' of ' + formatBytes(bytes) +
+            (seconds > 1 && sent ? ', ' + formatBytes(sent / seconds) + ' per second' : '') + '. Keep this page open.');
+        setFill(fraction);
+      }
 
       function uploadNext(index) {
-        if (index >= total) {
-          finishWithSuccess();
+        if (index >= fileIds.length) {
+          sessionId = null;
+          show('done', 'Sent to ' + device, countFiles(fileIds.length) + ', ' + formatBytes(bytes) + '.');
           return;
         }
 
-        var fileId = fileIds[index];
-        var url = BASE_URL + '/upload' +
+        var file = files[fileIds[index]];
+        var xhr = new XMLHttpRequest();
+        currentRequest = xhr;
+        xhr.open('POST', BASE_URL + '/upload' +
             '?sessionId=' + encodeURIComponent(sessionId) +
-            '&fileId=' + encodeURIComponent(fileId) +
-            '&token=' + encodeURIComponent(tokens[fileId]);
-
-        makeRequest(url, 'POST', selectedFiles[fileId], function (response) {
-          if (response.status !== 200) {
-            finishWithError(errorText(response.status));
+            '&fileId=' + encodeURIComponent(fileIds[index]) +
+            '&token=' + encodeURIComponent(tokens[fileIds[index]]), true);
+        xhr.upload.onprogress = function (e) {
+          if (!cancelled) {
+            update(e.loaded);
+          }
+        };
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState !== 4 || cancelled) {
             return;
           }
-
-          showProgress(index + 1, total);
+          if (xhr.status !== 200) {
+            failWithStatus(xhr.status);
+            return;
+          }
+          sentBefore += file.size;
+          update(0);
           uploadNext(index + 1);
-        });
+        };
+        xhr.send(file);
       }
 
       uploadNext(0);
+    }
+
+    function cancel() {
+      cancelled = true;
+      if (currentRequest) {
+        currentRequest.abort();
+      }
+      if (sessionId) {
+        makeRequest(BASE_URL + '/cancel?sessionId=' + encodeURIComponent(sessionId), 'POST', null, function () {});
+        sessionId = null;
+      }
+      showReady();
     }
 
     function getFingerprint() {
@@ -339,60 +400,74 @@
       return fingerprint;
     }
 
-    // A status of 0 means the request never completed (connection lost or aborted by the recipient).
-    function errorText(status) {
-      return status ? 'Error: ' + status : 'Error';
+    function canStart() {
+      return state === 'ready' || state === 'done';
     }
 
-    function getKeys(obj) {
-      var keys = [];
-      for (var key in obj) {
-        keys.push(key);
+    function isFileDrag(e) {
+      var types = e.dataTransfer && e.dataTransfer.types;
+      return !!types && Array.prototype.indexOf.call(types, 'Files') !== -1;
+    }
+
+    function getDroppedFiles(dataTransfer) {
+      var items = dataTransfer.items;
+      if (!items || !items.length || !items[0].webkitGetAsEntry) {
+        return dataTransfer.files;
       }
-      return keys;
+      var dropped = [];
+      for (var i = 0; i < items.length; i++) {
+        // Directories cannot be read as blobs, so uploading them would fail midway; skip them.
+        var entry = items[i].webkitGetAsEntry();
+        var file = entry && entry.isDirectory ? null : items[i].getAsFile();
+        if (file) {
+          dropped.push(file);
+        }
+      }
+      return dropped;
+    }
+
+    function setDragDepth(depth) {
+      dragDepth = depth;
+      document.documentElement.className = depth > 0 && canStart() ? 'drag-over' : '';
+    }
+
+    function connectInput(button, input) {
+      button.onclick = function () {
+        input.click();
+      };
+      input.onchange = function () {
+        if (input.files.length > 0) {
+          startUpload(input.files);
+          // Reset the input so selecting the same files again fires this event.
+          input.value = '';
+        }
+      };
     }
 
     function init() {
-      var fileInput = document.getElementById('file-input');
-      document.getElementById('upload-button').onclick = function () {
-        fileInput.click();
-      };
-      fileInput.onchange = function () {
-        if (fileInput.files.length > 0) {
-          startUpload(fileInput.files);
-          // Reset the input so selecting the same files again fires this event.
-          fileInput.value = '';
-        }
-      };
+      connectInput($('choose'), $('file-input'));
+      connectInput($('choose-media'), $('media-input'));
+      $('retry').onclick = prepareUpload;
+      $('cancel').onclick = cancel;
 
       document.addEventListener('dragenter', function (e) {
-        if (!isFileDrag(e)) {
-          return;
+        if (isFileDrag(e)) {
+          e.preventDefault();
+          setDragDepth(dragDepth + 1);
         }
-        e.preventDefault();
-        if (uploading) {
-          return;
-        }
-        dragDepth++;
-        setDragOver(true);
       });
       document.addEventListener('dragover', function (e) {
-        if (!isFileDrag(e)) {
-          return;
-        }
-        // Prevent the browser from opening the file; during an upload, show that dropping is not possible.
-        e.preventDefault();
-        if (uploading) {
-          e.dataTransfer.dropEffect = 'none';
+        if (isFileDrag(e)) {
+          // Prevent the browser from opening the file; during an upload, show that dropping is not possible.
+          e.preventDefault();
+          if (!canStart()) {
+            e.dataTransfer.dropEffect = 'none';
+          }
         }
       });
       document.addEventListener('dragleave', function (e) {
-        if (!isFileDrag(e) || dragDepth === 0) {
-          return;
-        }
-        dragDepth--;
-        if (dragDepth === 0) {
-          setDragOver(false);
+        if (isFileDrag(e) && dragDepth > 0) {
+          setDragDepth(dragDepth - 1);
         }
       });
       document.addEventListener('drop', function (e) {
@@ -400,18 +475,14 @@
           return;
         }
         e.preventDefault();
-        dragDepth = 0;
-        setDragOver(false);
-        if (uploading) {
-          return;
-        }
-        var files = getDroppedFiles(e.dataTransfer);
-        if (files.length > 0) {
-          startUpload(files);
+        setDragDepth(0);
+        var dropped = canStart() ? getDroppedFiles(e.dataTransfer) : [];
+        if (dropped.length > 0) {
+          startUpload(dropped);
         }
       });
 
-      fetchI18n(function () {});
+      loadContext(showReady);
     }
 
     init();
