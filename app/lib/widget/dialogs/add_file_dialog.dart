@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/pages/web_share_page.dart';
 import 'package:localsend_app/util/native/file_picker.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:localsend_app/widget/big_button.dart';
@@ -66,7 +67,7 @@ class AddFileDialog extends StatelessWidget {
             onTap: () async {
               final ref = context.ref;
               await ref.global.dispatchAsync(PickFileAction(option: option, context: context));
-              ref.global.dispatch(NavigateAction.popUntilRoot());
+              ref.global.dispatch(NavigateAction.popUntil<WebSharePage>());
             },
           );
         }),

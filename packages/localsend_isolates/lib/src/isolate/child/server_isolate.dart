@@ -363,6 +363,9 @@ class _ReceiveSession {
   /// files of the session.
   final Set<String> createdDirectories = {};
 
+  /// The destination paths chosen in this session.
+  final Set<String> claimedPaths = {};
+
   /// One queue per file ID, so that uploads of the same file do not overlap.
   ///
   /// A sender may upload the same file again after it was rejected because of
@@ -636,7 +639,7 @@ Future<void> _handleFileUpload({
   final desiredName = config.fileNameMap[fileId]!;
   final dartFile = file.toDart();
   final isImage = dartFile.fileType == FileType.image;
-  final shouldSaveToGallery = config.saveToGallery && (isImage || dartFile.fileType == FileType.video);
+  final shouldSaveToGallery = config.saveToGallery && (isImage || dartFile.fileType == FileType.video) && hasMediaExtension(desiredName);
 
   void emitFailed(Object e) {
     emit(
@@ -665,6 +668,7 @@ Future<void> _handleFileUpload({
             fileName: desiredName,
             saveToGallery: shouldSaveToGallery,
             createdDirectories: session.createdDirectories,
+            claimedPaths: session.claimedPaths,
             androidSdkInt: config.androidSdkInt,
           );
     session.targets[fileId] = target;
@@ -704,8 +708,8 @@ Future<void> _handleFileUpload({
       );
     }
   } catch (e, st) {
-    // The incomplete file is kept: a retry of this file overwrites it, and
-    // otherwise it stays behind as the partial file of a failed transfer.
+    // The Rust server has deleted an incomplete file at a path; a retry of this file
+    // creates it again. A SAF document stays behind, and a retry overwrites it.
     _logger.severe('Failed to save file', e, st);
     emitFailed(e);
     return;

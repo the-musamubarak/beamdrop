@@ -58,6 +58,7 @@
             from { transform: translate(-90vh, 90vh); }
         }
 
+        .hidden-text { position: absolute; width: 1px; height: 1px; overflow: hidden; }
         #drop-hint { margin-top: 16px; }
         .drag-over #choose { box-shadow: 0 0 0 6px var(--white); }
 
@@ -88,6 +89,8 @@
         </div>
     </div>
 </div>
+
+<div id="progress" class="hidden-text" role="progressbar" aria-label="Sending files" aria-valuemin="0" aria-valuemax="100" hidden></div>
 
 <main class="screen front">
     <div class="brand"><svg viewBox="209 308 1531 1531" aria-hidden="true"><path fill-rule="evenodd" d="M209 1839 743.8 619.2A520 520 0 1 1 1428.8 1304.2ZM1220 613a215 215 0 1 0 0 430 215 215 0 1 0 0-430Z"/><line x1="560" y1="760" x2="277" y2="1043"/><line x1="1290" y1="1490" x2="1007" y2="1773"/></svg>BeamDrop</div>
@@ -218,6 +221,7 @@
       $('cancel').textContent = newState === 'failed' ? 'Start over' : 'Cancel';
       $('cancel').hidden = newState === 'done' || newState === 'ready';
       $('progress-base').hidden = newState !== 'transferring';
+      $('progress').hidden = newState !== 'transferring';
       setFill(newState === 'done' ? 1 : 0);
       document.querySelector('meta[name=theme-color]').content = newState === 'done' ? '#121838' : '#FF6240';
       window.onbeforeunload = newState === 'transferring' ? function () { return true; } : null;
@@ -241,13 +245,23 @@
       show('ready', 'Send files to ' + device, 'They go straight to that phone over Wi-Fi, without using your data.');
     }
 
+    function endSession() {
+      if (sessionId) {
+        makeRequest(BASE_URL + '/cancel?sessionId=' + encodeURIComponent(sessionId), 'POST', null, function () {});
+        sessionId = null;
+      }
+    }
+
     function fail(title, note) {
-      sessionId = null;
+      // Without this, the next attempt is refused because the remaining files are still expected.
+      endSession();
       show('failed', title, note);
     }
 
     function failWithStatus(status) {
-      if (status === 401) {
+      if (state === 'transferring' && status === 403) {
+        fail('Transfer stopped', 'It was stopped on ' + device + '.');
+      } else if (status === 401) {
         askPin(pin !== null, prepareUpload);
       } else if (status === 403 || status === 204) {
         fail('Not accepted', device + ' declined the files. Ask them to tap Accept, then try again.');
@@ -333,7 +347,9 @@
         var fraction = bytes ? sent / bytes : 0;
         var seconds = (Date.now() - startedAt) / 1000;
         // 100 is only shown once the recipient has confirmed the last file.
-        setAll('.js-percent', Math.min(99, Math.floor(fraction * 100)));
+        var percent = Math.min(99, Math.floor(fraction * 100));
+        setAll('.js-percent', percent);
+        $('progress').setAttribute('aria-valuenow', percent);
         setAll('.js-detail', formatBytes(sent) + ' of ' + formatBytes(bytes) +
             (seconds > 1 && sent ? ', ' + formatBytes(sent / seconds) + ' per second' : '') + '. Keep this page open.');
         setFill(fraction);
@@ -381,10 +397,7 @@
       if (currentRequest) {
         currentRequest.abort();
       }
-      if (sessionId) {
-        makeRequest(BASE_URL + '/cancel?sessionId=' + encodeURIComponent(sessionId), 'POST', null, function () {});
-        sessionId = null;
-      }
+      endSession();
       showReady();
     }
 

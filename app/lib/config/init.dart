@@ -305,16 +305,19 @@ Future<void> postInit(BuildContext context, Ref ref, bool appStart) async {
       );
     });
 
+    if (appStart && !hasInitialShare) {
+      // Clear cache on every app start.
+      // If we received a share intent, then don't clear it, otherwise the shared file will be lost.
+      // This finishes before the held-back intents below are replayed, as they copy files to the cache.
+      await ref.global.dispatchAsync(ClearCacheAction());
+    }
+
     if (checkPlatform([TargetPlatform.android])) {
       // Both messages above travel through the same messenger in order, so the stream is
       // guaranteed to be attached natively before MainActivity replays held-back intents.
       await flushPendingShareIntentsAndroid();
     }
-  }
-
-  if (appStart && !hasInitialShare && (checkPlatformWithGallery() || checkPlatformCanReceiveShareIntent())) {
-    // Clear cache on every app start.
-    // If we received a share intent, then don't clear it, otherwise the shared file will be lost.
+  } else if (appStart && checkPlatformWithGallery()) {
     ref.global.dispatchAsync(ClearCacheAction()); // ignore: unawaited_futures
   }
 

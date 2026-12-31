@@ -4,7 +4,10 @@ import 'package:collection/collection.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:localsend_app/model/state/purchase_state.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
+import 'package:logging/logging.dart';
 import 'package:refena_flutter/refena_flutter.dart';
+
+final _logger = Logger('Purchase');
 
 final purchaseProvider = ReduxProvider<PurchaseService, PurchaseState>((ref) {
   return PurchaseService();
@@ -27,7 +30,12 @@ class InitPurchaseStream extends AsyncReduxAction<PurchaseService, PurchaseState
     Future.delayed(Duration.zero, () => listening.complete());
     await for (final event in InAppPurchase.instance.purchaseStream) {
       for (final purchase in event) {
-        await dispatchAsync(_HandlePurchaseUpdate(purchase));
+        try {
+          await dispatchAsync(_HandlePurchaseUpdate(purchase));
+        } catch (e) {
+          // Keep listening: later purchases must still be completed, otherwise the store refunds them.
+          _logger.warning('Could not handle purchase update', e);
+        }
       }
     }
     return state;

@@ -19,6 +19,7 @@ use std::num::NonZeroUsize;
 use std::sync::Arc;
 use tokio::sync::{mpsc, oneshot, Mutex};
 use tokio_stream::StreamExt;
+use uuid::Uuid;
 
 /// Events emitted by the web download (download API) endpoints that must be handled
 /// by the application. Web download can be enabled independently of the v2 endpoints.
@@ -197,7 +198,7 @@ pub(crate) struct WebDownloadState {
     /// Channel on which server events are emitted to the application.
     pub(crate) event_tx: mpsc::Sender<WebDownloadEvent>,
 
-    /// Download sessions, keyed by session ID (the client's IP address).
+    /// Download sessions, keyed by session ID.
     pub(crate) sessions: Mutex<HashMap<String, WebDownloadSession>>,
 
     /// Maps client IPs to the number of failed PIN attempts.
@@ -342,9 +343,11 @@ pub(crate) async fn prepare_download(
         .map(str::to_string);
 
     // One session per IP; a new request replaces any previous session of this client.
-    let session_id = client_info.ip.to_string();
+    // The ID is random, so that knowing or taking over an address is not enough to use a session.
+    let session_id = Uuid::new_v4().to_string();
     {
         let mut sessions = web.sessions.lock().await;
+        sessions.retain(|_, session| session.ip != client_info.ip);
         sessions.insert(
             session_id.clone(),
             WebDownloadSession {

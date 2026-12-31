@@ -326,13 +326,13 @@
     "otherAddresses": "Not working? Try another address:",
     "options": "Security and options",
     "unencryptedHint": "This connection is not encrypted. Use a network you trust.",
-    "changeFiles": "Change files"
+    "addFiles": "Add files"
   },
   "aboutPage": {
     "title": "About BeamDrop",
     "description": [
       "BeamDrop is a free, open-source app that allows you to securely share files and messages with nearby devices over your local network without needing an internet connection.",
-      "This app is available on Android, iOS, macOS, Windows and Linux. You can find all download options on the official homepage."
+      "It also works with LocalSend on other devices, and with any phone or computer that has a web browser."
     ],
     "author": "Author",
     "contributors": "Contributors",
@@ -344,7 +344,8 @@
     "info": "BeamDrop is free, open-source and without any ads. If you like the app, you can support the development with a donation.",
     "donate": "Donate {amount}",
     "thanks": "Thank you very much!",
-    "restore": "Restore purchase"
+    "restore": "Restore purchase",
+    "unavailable": "If no amounts appear, donations are not available on this phone right now."
   },
   "changelogPage": {
     "title": "Changelog"

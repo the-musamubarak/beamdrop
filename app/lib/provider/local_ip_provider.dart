@@ -96,6 +96,7 @@ Future<List<String>> _getIp({
             whitelist: whitelist,
             blacklist: blacklist,
           ))
+          .where((interface) => !isCellularInterface(interface.name))
           .map((interface) => interface.addresses.map((a) => a.address).toList())
           .expand((ip) => ip)
           .where((ip) => !ip.contains(':')) // ignore IPv6 for now
@@ -105,6 +106,11 @@ Future<List<String>> _getIp({
   _logger.info('Network state: $addresses');
   return addresses;
 }
+
+final _cellularInterface = RegExp(r'^(v4-)?(rmnet|r_rmnet|ccmni|pdp|clat)');
+
+/// Whether this is the mobile data connection of an Android phone, which nearby devices cannot reach.
+bool isCellularInterface(String name) => _cellularInterface.hasMatch(name);
 
 List<String> rankIpAddresses(List<String> nativeResult, String? thirdPartyResult) {
   if (thirdPartyResult == null) {

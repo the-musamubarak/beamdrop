@@ -22,6 +22,26 @@ void main() {
     }
   });
 
+  test('files of the same name received in parallel get different paths', () async {
+    final claimedPaths = <String>{};
+    final paths = await Future.wait([
+      for (int i = 0; i < 3; i++)
+        digestFilePathAndPrepareDirectory(
+          parentDirectory: tempDir.path,
+          fileName: 'image.jpg',
+          createdDirectories: {},
+          claimedPaths: claimedPaths,
+        ),
+    ]);
+    expect(paths.map((e) => e.$1).toSet().length, 3);
+  });
+
+  test('only names the gallery understands are media', () {
+    expect(hasMediaExtension('photo.JPG'), true);
+    expect(hasMediaExtension('photo'), false);
+    expect(hasMediaExtension('photo.txt'), false);
+  });
+
   Future<String> digest(String parentDirectory, String fileName) async {
     final (path, _, _) = await digestFilePathAndPrepareDirectory(
       parentDirectory: parentDirectory,

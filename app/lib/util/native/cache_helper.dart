@@ -66,9 +66,10 @@ Future<void> _clear(RootIsolateToken token) async {
 
 Future<void> clearTemporaryCacheFiles(Directory cacheDir) async {
   await for (final event in cacheDir.list()) {
-    if (event is File) {
+    // The directory holds files shared from other apps, see packages/share_handler_android.
+    if (event is File || (event is Directory && event.path.fileName == 'shared_files')) {
       try {
-        await event.delete();
+        await event.delete(recursive: event is Directory);
       } catch (error) {
         _logger.warning('Failed to delete cache file: $error');
       }

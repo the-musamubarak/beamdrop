@@ -4,7 +4,7 @@ homepage: https://www.zorbittechnology.com.ng
 publish_to: "none"
 resolution: workspace
 
-version: 1.2.0+3
+version: 1.2.1+4
 
 environment:
   flutter: ^3.41.0
@@ -111,6 +111,9 @@ dependency_overrides:
     git:
       url: https://github.com/localsend/permission_handler_windows_noop.git
       ref: 2dadd8afbf81e0e3e4791d7144e689555e58f649
+  share_handler_android:
+    # Patched: other apps could overwrite the private files of this app
+    path: ../packages/share_handler_android
 
 flutter:
   uses-material-design: true

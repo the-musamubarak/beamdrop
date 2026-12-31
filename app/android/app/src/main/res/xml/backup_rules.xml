@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The preferences hold the private key that identifies this device, the PIN and the history.
+     A copy on another phone would also make both phones ignore each other. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="." />
+</full-backup-content>

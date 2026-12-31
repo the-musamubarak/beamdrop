@@ -102,13 +102,20 @@ class _WebSharePageState extends State<WebSharePage> with Refena {
       _initializedError = null;
     });
     await sleepAsync(500);
+    if (!mounted) {
+      // The page was closed, which has already restored the server.
+      return;
+    }
     try {
       final files = _files;
 
       // The pin of a previous web share session is kept;
       // receive mode initially uses the receive pin from settings.
+      // After switching between sending and receiving, a pin that is set stays, but
+      // a missing one must not remove the receive pin from settings.
       final previousWeb = ref.read(serverProvider)?.web;
-      final webPin = previousWeb != null ? previousWeb.pin : (files == null ? settings.receivePin : null);
+      final sameMode = files == null ? previousWeb is WebShareUpload : previousWeb is WebShareDownload;
+      final webPin = sameMode ? previousWeb?.pin : previousWeb?.pin ?? (files == null ? settings.receivePin : null);
 
       if (files != null) {
         // The auto accept setting of a previous web download state is kept.
@@ -131,11 +138,15 @@ class _WebSharePageState extends State<WebSharePage> with Refena {
               web: WebShareUpload(pin: webPin),
             );
       }
+      if (!mounted) {
+        await _revertServerState();
+        return;
+      }
       setState(() {
         _stateEnum = _ServerState.running;
       });
     } catch (e) {
-      if (context.mounted) {
+      if (mounted) {
         setState(() {
           _stateEnum = _ServerState.error;
           _initializedError = e.toString();
@@ -242,7 +253,7 @@ class _WebSharePageState extends State<WebSharePage> with Refena {
                       Expanded(child: Text(t.sendTab.selection.files(files: files.length))),
                       TextButton(
                         onPressed: () async => _setSendMode(true, pickFiles: true),
-                        child: Text(t.connectPage.changeFiles),
+                        child: Text(t.connectPage.addFiles),
                       ),
                     ],
                   ),

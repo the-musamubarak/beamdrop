@@ -85,10 +85,11 @@ class ReceiveController {
     };
 
     // Never use the self-reported fingerprint in the JSON payload: the server provides
-    // the one proven by the sender's mTLS certificate (or, with encryption disabled, the
-    // self-reported one). It is null for an anonymous sender (e.g. a browser on the
-    // receive-via-link page), which must never be treated as a favorite.
-    final senderFingerprint = event.senderFingerprint;
+    // the one proven by the sender's mTLS certificate. It is null for an anonymous sender
+    // (e.g. a browser on the receive-via-link page), which must never be treated as a favorite.
+    // Without encryption it is self-reported as well: anyone on the network could claim to be
+    // a favorite and have files accepted automatically.
+    final senderFingerprint = server.getState().https ? event.senderFingerprint : null;
     final senderFavorite = senderFingerprint == null
         ? null
         : server.ref.read(favoritesProvider).firstWhereOrNull((e) => e.fingerprint == senderFingerprint);

@@ -463,6 +463,10 @@ async fn test_full_download_flow() {
         .await
         .unwrap();
     assert_eq!(reused.session_id, response.session_id);
+
+    // Knowing the address of an accepted browser is not enough to use its session.
+    assert_ne!(response.session_id, "127.0.0.1");
+    assert!(uuid::Uuid::parse_str(&response.session_id).is_ok());
     assert_eq!(server.prepare_download_events.load(Ordering::SeqCst), 1);
 
     let _ = std::fs::remove_file(disk_path);

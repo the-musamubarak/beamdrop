@@ -95,7 +95,9 @@ class SendController {
       (oldState) => oldState!.updateWebDownloadState(
         (webDownload) => webDownload.copyWith(
           sessions: {
-            ...webDownload.sessions,
+            // A new request of a browser replaces its previous one.
+            for (final entry in webDownload.sessions.entries)
+              if (entry.value.ip != event.ip) entry.key: entry.value,
             event.sessionId: WebDownloadSession(
               sessionId: event.sessionId,
               pending: true,

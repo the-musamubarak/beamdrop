@@ -1,9 +1,24 @@
+## 1.2.1 (2026-12-31)
+
+- security: other apps can no longer overwrite the private files of BeamDrop when sharing to it
+- security: devices without a proven identity are no longer treated as favorites
+- security: keep the PIN when switching between sending and receiving on the QR screen
+- security: the device key, PIN and history are no longer part of phone backups
+- security: browser downloads use a random session, and libraries with known problems are updated
+- fix: choosing files on the QR screen no longer closes it
+- fix: photos the gallery refuses are saved to the folder instead of being lost
+- fix: files with the same name in one transfer no longer replace each other
+- fix: sharing a large file to BeamDrop no longer freezes it
+- fix: "Try again" in the browser works after a failed file
+- fix: show the hotspot hint when only mobile data is on
+- fix: a failed donation no longer blocks the next one
+
 ## 1.2.0 (2026-12-31)
 
 - feat: redesigned browser pages for phones without the app, with live progress, speed and a cancel button
 - feat: save all received files at once in the browser
 - feat: enter the PIN on the page instead of in a browser popup
-- fix: delete the incomplete file when a transfer is cancelled or interrupted
+- fix: delete the incomplete file when a transfer is cancelled or interrupted (except on SD cards and custom folders)
 
 ## 1.1.0 (2026-12-31)
 

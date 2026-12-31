@@ -80,12 +80,13 @@ class _StoreDonation extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: FilledButton.icon(
-              onPressed: vm.purchased.contains(item) ? null : () => vm.purchase(item),
+              onPressed: vm.purchased.contains(item) || vm.prices[item] == null ? null : () => vm.purchase(item),
               icon: const Icon(Icons.favorite),
               label: Text(t.donationPage.donate(amount: vm.prices[item] ?? '...')),
             ),
           );
         }),
+        if (vm.prices.isEmpty) Text(t.donationPage.unavailable, textAlign: TextAlign.center),
         const SizedBox(height: 20),
         TextButton.icon(
           onPressed: vm.restore,

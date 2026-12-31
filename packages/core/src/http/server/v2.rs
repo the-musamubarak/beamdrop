@@ -264,6 +264,11 @@ pub(crate) async fn prepare_upload(
         return Err(AppError::BadRequest("No files provided".to_string()));
     }
 
+    // The application shows and accepts files by their own ID.
+    if payload.files.iter().any(|(id, file)| *id != file.id) {
+        return Err(AppError::BadRequest("File ID mismatch".to_string()));
+    }
+
     // Senders on macOS send NFD names (e.g. Korean as separate jamo). Normalize
     // once here so every consumer (UI, history, save path) sees NFC.
     for file in payload.files.values_mut() {

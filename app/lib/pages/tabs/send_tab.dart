@@ -198,7 +198,8 @@ class SendTab extends StatelessWidget {
                 ),
               ),
             ...vm.nearbyDevices.map((device) {
-              final favoriteEntry = vm.favoriteDevices.findDevice(device);
+              // Without encryption, the identity of the device is not proven.
+              final favoriteEntry = device.https ? vm.favoriteDevices.findDevice(device) : null;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10, left: _horizontalPadding, right: _horizontalPadding),
                 child: Hero(

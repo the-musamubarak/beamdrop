@@ -46,6 +46,7 @@ Future<FileSaveTarget> prepareFileSaveTarget({
   required String fileName,
   required bool saveToGallery,
   required Set<String> createdDirectories,
+  Set<String>? claimedPaths,
   int? androidSdkInt,
 }) async {
   final parentDirectory = saveToGallery ? cacheDirectory : destinationDirectory;
@@ -54,6 +55,7 @@ Future<FileSaveTarget> prepareFileSaveTarget({
     parentDirectory: parentDirectory,
     fileName: fileName,
     createdDirectories: createdDirectories,
+    claimedPaths: claimedPaths,
   );
 
   // When saveToGallery is enabled, the cache directory is used so SAF is not needed
@@ -112,6 +114,15 @@ Future<FileSaveTarget> reopenFileSaveTarget(FileSaveTarget target) async {
   );
 }
 
+final _mediaExtension = RegExp(
+  r'\.(jpe?g|png|gif|webp|bmp|hei[cf]|avif|dng|mp4|m4v|mov|3gp|3g2|mkv|webm|avi|ts|mpe?g|wmv|flv)$',
+  caseSensitive: false,
+);
+
+/// Whether the gallery can recognise the file by its name. The type claimed by the sender is
+/// not enough: the gallery refuses e.g. an image without an extension.
+bool hasMediaExtension(String fileName) => _mediaExtension.hasMatch(fileName);
+
 /// Moves a file that has been written to the cache directory into the
 /// OS gallery (Photos/Videos).
 ///
@@ -142,7 +153,9 @@ Future<(bool, String?)> saveCachedFileToGallery({
     );
 
     _logger.info('Moving file from $cachedPath to $fallbackPath');
-    await File(cachedPath).rename(fallbackPath);
+    // The cache is on another file system than the shared storage, so it cannot be renamed.
+    await File(cachedPath).copy(fallbackPath);
+    await File(cachedPath).delete();
     return (false, fallbackPath);
   }
 
@@ -194,10 +207,14 @@ List<String> sanitizeRelativeName(String fileName) {
 }
 
 /// If the name is already occupied, appends a number to the file name.
+///
+/// The chosen path is added to [claimedPaths] and never chosen twice: files are received in
+/// parallel, so another file of the same name may not have been created yet.
 Future<(String, String?, String)> digestFilePathAndPrepareDirectory({
   required String parentDirectory,
   required String fileName,
   required Set<String> createdDirectories,
+  Set<String>? claimedPaths,
 }) async {
   final components = sanitizeRelativeName(fileName);
   fileName = components.join('/');
@@ -244,7 +261,9 @@ Future<(String, String?, String)> digestFilePathAndPrepareDirectory({
   do {
     destinationPath = counter == 1 ? p.join(dir, actualFileName) : p.join(dir, actualFileName.withCount(counter));
     counter++;
-  } while (await FileSystemEntity.type(destinationPath, followLinks: false) != FileSystemEntityType.notFound);
+  } while (await FileSystemEntity.type(destinationPath, followLinks: false) != FileSystemEntityType.notFound ||
+      // The shared storage of Android ignores the case. Must be the last check, as it claims the path.
+      claimedPaths?.add(Platform.isAndroid ? destinationPath.toLowerCase() : destinationPath) == false);
   return (destinationPath, null, p.basename(destinationPath));
 }
 

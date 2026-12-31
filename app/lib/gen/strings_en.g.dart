@@ -630,8 +630,8 @@ class Translations$connectPage$en {
   /// en: 'This connection is not encrypted. Use a network you trust.'
   String get unencryptedHint => 'This connection is not encrypted. Use a network you trust.';
 
-  /// en: 'Change files'
-  String get changeFiles => 'Change files';
+  /// en: 'Add files'
+  String get addFiles => 'Add files';
 }
 
 // Path: aboutPage
@@ -647,7 +647,7 @@ class Translations$aboutPage$en {
 
   List<String> get description => [
     'BeamDrop is a free, open-source app that allows you to securely share files and messages with nearby devices over your local network without needing an internet connection.',
-    'This app is available on Android, iOS, macOS, Windows and Linux. You can find all download options on the official homepage.',
+    'It also works with LocalSend on other devices, and with any phone or computer that has a web browser.',
   ];
 
   /// en: 'Author'
@@ -685,6 +685,9 @@ class Translations$donationPage$en {
 
   /// en: 'Restore purchase'
   String get restore => 'Restore purchase';
+
+  /// en: 'If no amounts appear, donations are not available on this phone right now.'
+  String get unavailable => 'If no amounts appear, donations are not available on this phone right now.';
 }
 
 // Path: changelogPage

@@ -794,6 +794,29 @@ async fn test_upload_saved_to_path_by_server() {
     let _ = tokio::fs::remove_dir_all(&save_dir).await;
 }
 
+/// The accept screen must not show the details of one file under the ID of another.
+#[tokio::test]
+async fn test_prepare_upload_with_mismatched_file_id_is_refused() {
+    let server = start_test_server(None, true, None).await;
+    let client = LsHttpClientV2::try_new_without_cert().unwrap();
+    let mut request = prepare_upload_request(&[file_dto("file-a", "a.bin", 5)]);
+    let file = request.files.remove("file-a").unwrap();
+    request.files.insert("file-b".to_string(), file);
+
+    let result = client
+        .prepare_upload(
+            ProtocolType::Http,
+            "127.0.0.1",
+            server.port,
+            None,
+            request,
+            None,
+            CancellationToken::new(),
+        )
+        .await;
+    assert_status(result, 400);
+}
+
 /// A sender that stops mid-transfer must not leave half a file behind.
 #[tokio::test]
 async fn test_incomplete_upload_is_deleted() {

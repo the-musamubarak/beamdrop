@@ -8,6 +8,7 @@ import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/cross_file.dart';
 import 'package:localsend_app/pages/apk_picker_page.dart';
+import 'package:localsend_app/pages/web_share_page.dart';
 import 'package:localsend_app/provider/device_info_provider.dart';
 import 'package:localsend_app/provider/selection/selected_sending_files_provider.dart';
 import 'package:localsend_app/util/determine_image_type.dart';
@@ -26,6 +27,7 @@ import 'package:localsend_isolates/util/sleep.dart';
 import 'package:logging/logging.dart';
 import 'package:pasteboard/pasteboard.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:refena_flutter/addons.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:routerino/routerino.dart';
 import 'package:uri_content/uri_content.dart';
@@ -189,7 +191,7 @@ Future<void> _pickFiles(BuildContext context, Ref ref) async {
     _logger.warning('Failed to pick files', e);
   } finally {
     // ignore: use_build_context_synchronously
-    Routerino.context.popUntilRoot(); // remove loading dialog
+    ref.global.dispatch(NavigateAction.popUntil<WebSharePage>()); // remove loading dialog
   }
 }
 
@@ -238,7 +240,7 @@ Future<void> _pickFolder(BuildContext context, Ref ref) async {
     await showDialog(context: context, builder: (_) => const NoPermissionDialog());
   } finally {
     // ignore: use_build_context_synchronously
-    Routerino.context.popUntilRoot(); // remove loading dialog
+    ref.global.dispatch(NavigateAction.popUntil<WebSharePage>()); // remove loading dialog
   }
 }
 
