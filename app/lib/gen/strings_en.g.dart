@@ -374,6 +374,9 @@ class Translations$apkPickerPage$en {
 
   /// en: '{n} Apps'
   String apps({required Object n}) => '${n} Apps';
+
+  /// en: 'Comes in several parts. The other phone will probably not be able to install it.'
+  String get split => 'Comes in several parts. The other phone will probably not be able to install it.';
 }
 
 // Path: selectedFilesPage

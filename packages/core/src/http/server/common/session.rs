@@ -28,6 +28,9 @@ pub(crate) struct PendingSessionV2 {
 }
 
 pub(crate) struct UploadSessionV2 {
+    /// Aborts the uploads in progress when the session is cancelled.
+    pub(crate) cancel: CancellationToken,
+
     pub(crate) session_id: String,
 
     /// The IP address of the sender. Uploads are only accepted from this address.

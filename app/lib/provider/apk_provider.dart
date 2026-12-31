@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:device_apps/device_apps.dart';
 import 'package:localsend_app/provider/param/apk_provider_param.dart';
 import 'package:localsend_app/provider/param/cached_apk_provider_param.dart';
+import 'package:localsend_app/util/native/channel/android_channel.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 
 final apkSearchParamProvider = StateProvider<ApkProviderParam>(
@@ -45,6 +46,9 @@ final apkProvider = ViewProvider<AsyncValue<List<Application>>>((ref) {
 final apkSizeProvider = FutureFamilyProvider<int, String>((_, path) {
   return File(path).length();
 });
+
+/// The apps that cannot be installed by the recipient because only their main APK file is sent.
+final splitPackagesProvider = FutureProvider<Set<String>>((_) => getSplitPackagesAndroid());
 
 /// Provides a list of APKs which is cached
 final _apkProvider = FutureFamilyProvider<List<Application>, CachedApkProviderParam>((_, param) {

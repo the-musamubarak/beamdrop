@@ -18,7 +18,10 @@ Future<void> openFile(
   }
 
   if (filePath.startsWith('content://')) {
-    await android_channel.openContentUri(uri: filePath);
+    final opened = await android_channel.openContentUri(uri: filePath);
+    if (!opened && context.mounted) {
+      await CannotOpenFileDialog.open(context, filePath, onDeleteTap);
+    }
     return;
   }
 

@@ -1,1 +1,1 @@
-Cross-Platform file sharing solution via WiFi.
+Send photos, videos and files to phones nearby. No internet, no account, no ads.

@@ -6,6 +6,7 @@ use hyper::Request;
 use std::future::Future;
 use std::path::PathBuf;
 use tokio::sync::{mpsc, oneshot};
+use tokio_util::sync::CancellationToken;
 
 /// Channel capacity for file upload chunks (provides backpressure).
 const UPLOAD_CHANNEL_CAPACITY: usize = 16;
@@ -102,13 +103,14 @@ pub(crate) enum SaveResult {
     HashMismatch,
 }
 
-/// Forwards the body of `req` to `target`.
+/// Forwards the body of `req` to `target`, until `cancelled`.
 pub(crate) async fn save_req_to_target(
     req: Request<Incoming>,
     target: FileUploadTarget,
     file_size: u64,
     expected_sha256: Option<&str>,
     timestamps: FileTimestamps,
+    cancelled: CancellationToken,
 ) -> SaveResult {
     use sha2::{Digest, Sha256};
 
@@ -168,7 +170,18 @@ pub(crate) async fn save_req_to_target(
     let mut hasher = expected_sha256.map(|_| Sha256::new());
     let mut body = req.into_body();
     let mut stream_error = false;
-    while let Some(frame) = body.frame().await {
+    loop {
+        let frame = tokio::select! {
+            frame = body.frame() => frame,
+            _ = cancelled.cancelled() => {
+                tracing::info!("Upload stopped because its session was cancelled");
+                stream_error = true;
+                break;
+            }
+        };
+        let Some(frame) = frame else {
+            break;
+        };
         match frame {
             Ok(frame) => {
                 let Ok(data) = frame.into_data() else {

@@ -79,6 +79,7 @@ class _ApkPickerPageState extends State<ApkPickerPage> with Refena {
   Widget build(BuildContext context) {
     final apkParams = ref.watch(apkSearchParamProvider);
     final apkAsync = ref.watch(apkProvider);
+    final splitPackages = ref.watch(splitPackagesProvider).data ?? const {};
 
     return Scaffold(
       appBar: AppBar(
@@ -244,6 +245,11 @@ class _ApkPickerPageState extends State<ApkPickerPage> with Refena {
                                               app.packageName,
                                               style: Theme.of(context).textTheme.bodySmall,
                                             ),
+                                            if (splitPackages.contains(app.packageName))
+                                              Text(
+                                                t.apkPickerPage.split,
+                                                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error),
+                                              ),
                                           ],
                                         );
                                       },

@@ -1,5 +1,6 @@
 pub mod common;
 mod connection_limit;
+mod host;
 pub mod internal;
 mod peer_ip;
 pub mod v2;
@@ -8,6 +9,7 @@ pub mod web;
 
 pub use peer_ip::PeerIp;
 
+use crate::http::server::common::pin::PinAttempts;
 use crate::crypto::cert::{fingerprint_from_cert_der, public_key_from_cert_der};
 use crate::http::server::internal::{InternalConfig, InternalState};
 use crate::http::server::v2::ServerEventV2;
@@ -21,7 +23,7 @@ use common::session::SessionStateV2;
 use connection_limit::{ConnectionLimiter, LimitReached, MAX_CONNECTIONS, MAX_CONNECTIONS_PER_IP};
 use hyper::body::Incoming;
 use hyper::{Method, Request, Response, StatusCode};
-use hyper_util::rt::TokioIo;
+use hyper_util::rt::{TokioIo, TokioTimer};
 use lru::LruCache;
 use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
@@ -64,8 +66,8 @@ pub(crate) struct V2State {
     /// The single upload session slot. Only one session can be active at a time.
     pub(crate) session: Mutex<Option<SessionStateV2>>,
 
-    /// Maps client IPs to the number of failed PIN attempts.
-    pub(crate) pin_attempts: Mutex<LruCache<IpAddr, u32>>,
+    /// The failed PIN attempts.
+    pub(crate) pin_attempts: PinAttempts,
 }
 
 #[derive(Clone)]
@@ -105,7 +107,7 @@ impl AppState {
                 verify_checksums: config.verify_checksums,
                 event_tx: config.event_tx,
                 session: Mutex::new(None),
-                pin_attempts: Mutex::new(LruCache::new(NonZeroUsize::new(200).unwrap())),
+                pin_attempts: PinAttempts::new(),
             })
         });
 
@@ -192,8 +194,8 @@ impl ServerHandle {
     /// Cancels the active v2 upload session if it matches `session_id`,
     /// e.g. because the user aborted the transfer on the receiving side.
     ///
-    /// Uploads that are already in progress still run to completion, but new
-    /// upload requests fail and a new session can be created.
+    /// Uploads that are in progress are aborted, new upload requests fail and a
+    /// new session can be created.
     /// No [ServerEventV2::SessionEnd] is emitted: the application initiated
     /// the cancellation itself.
     ///
@@ -205,6 +207,7 @@ impl ServerHandle {
         let mut slot = v2.session.lock().await;
         match slot.as_ref() {
             Some(SessionStateV2::Active(session)) if session.session_id == session_id => {
+                session.cancel.cancel();
                 *slot = None;
                 true
             }
@@ -374,6 +377,13 @@ fn is_resource_accept_error(err: &std::io::Error) -> bool {
     false
 }
 
+/// How long a client may take for the TLS handshake.
+const HANDSHAKE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
+
+/// How long a client may take to send the head of a request, including the time
+/// an open connection waits for its next request.
+const HEADER_READ_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
+
 async fn start_server_with_listener(
     incoming: tokio::net::TcpListener,
     tls_config: Option<TlsConfig>,
@@ -492,9 +502,14 @@ async fn serve_connection(
 ) {
     let res = match tls_acceptor {
         Some(tls_acceptor) => {
-            let tls_stream = match tls_acceptor.accept(tcp_stream).await {
-                Ok(tls_stream) => tls_stream,
-                Err(err) => {
+            let handshake = tokio::time::timeout(HANDSHAKE_TIMEOUT, tls_acceptor.accept(tcp_stream));
+            let tls_stream = match handshake.await {
+                Ok(Ok(tls_stream)) => tls_stream,
+                Err(_) => {
+                    tracing::warn!("TLS handshake timed out");
+                    return;
+                }
+                Ok(Err(err)) => {
                     tracing::warn!("TLS handshake error: {err:#}");
                     return;
                 }
@@ -543,6 +558,8 @@ where
     I: AsyncRead + AsyncWrite + Unpin + Send + 'static,
 {
     hyper::server::conn::http1::Builder::new()
+        .timer(TokioTimer::new())
+        .header_read_timeout(HEADER_READ_TIMEOUT)
         .serve_connection(
             TokioIo::new(io),
             hyper::service::service_fn(move |mut req: Request<Incoming>| {
@@ -638,6 +655,13 @@ async fn handle_request_inner(mut req: Request<Incoming>) -> Result<Response<Box
     let Some(client_info) = req.extensions_mut().remove::<RequestClientInfo>() else {
         return Err(AppError::Status(StatusCode::INTERNAL_SERVER_ERROR));
     };
+
+    if !client_info.tls && !host::is_local(&req) {
+        return Err(AppError::Message(
+            StatusCode::MISDIRECTED_REQUEST,
+            "Unknown host".to_string(),
+        ));
+    }
 
     let v2_enabled = state.v2.is_some();
 

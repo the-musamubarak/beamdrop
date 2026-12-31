@@ -860,6 +860,73 @@ async fn test_incomplete_upload_is_deleted() {
     let _ = tokio::fs::remove_dir_all(&save_dir).await;
 }
 
+/// Cancelling must end uploads that are in progress, even if the sender keeps going.
+#[tokio::test]
+async fn test_cancelling_the_session_stops_the_upload() {
+    use tokio::io::AsyncWriteExt;
+
+    let save_dir = std::env::temp_dir().join(format!("localsend-test-{}", uuid::Uuid::new_v4()));
+    tokio::fs::create_dir_all(&save_dir).await.unwrap();
+
+    let server = start_test_server(None, true, Some(save_dir.clone())).await;
+    let client = LsHttpClientV2::try_new_without_cert().unwrap();
+    let response = client
+        .prepare_upload(
+            ProtocolType::Http,
+            "127.0.0.1",
+            server.port,
+            None,
+            prepare_upload_request(&[file_dto("file-a", "a.bin", 100_000)]),
+            None,
+            CancellationToken::new(),
+        )
+        .await
+        .unwrap()
+        .response
+        .unwrap();
+
+    let mut connection = tokio::net::TcpStream::connect(("127.0.0.1", server.port))
+        .await
+        .unwrap();
+    let head = format!(
+        "POST /api/localsend/v2/upload?sessionId={}&fileId=file-a&token={} HTTP/1.1\r\nHost: localhost\r\nContent-Length: 100000\r\n\r\n",
+        response.session_id, response.files["file-a"],
+    );
+    connection.write_all(head.as_bytes()).await.unwrap();
+    connection.write_all(&[7; 50_000]).await.unwrap();
+
+    let path = save_dir.join("file-a");
+    wait_until_exists(&path, true).await;
+    localsend::reqwest::Client::new()
+        .post(format!(
+            "http://127.0.0.1:{}/api/localsend/v2/cancel?sessionId={}",
+            server.port, response.session_id
+        ))
+        .send()
+        .await
+        .unwrap();
+    wait_until_exists(&path, false).await;
+
+    drop(connection);
+    let _ = tokio::fs::remove_dir_all(&save_dir).await;
+}
+
+/// A website whose domain points to this device must not be able to read its responses.
+#[tokio::test]
+async fn test_foreign_host_is_refused() {
+    let server = start_test_server(None, true, None).await;
+    let url = format!("http://127.0.0.1:{}/api/localsend/v2/info", server.port);
+    for (host, status) in [("evil.example", 421), ("192.168.1.5:53317", 200)] {
+        let response = localsend::reqwest::Client::new()
+            .get(&url)
+            .header("Host", host)
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status().as_u16(), status, "{host}");
+    }
+}
+
 async fn wait_until_exists(path: &std::path::Path, exists: bool) {
     for _ in 0..100 {
         if path.exists() == exists {

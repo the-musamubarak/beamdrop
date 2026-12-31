@@ -4,13 +4,18 @@ use http_body_util::{BodyExt, LengthLimitError, Limited};
 use hyper::body::Incoming;
 use hyper::StatusCode;
 use serde::de::DeserializeOwned;
+use std::time::Duration;
 
 /// The body limit of requests carrying a few short fields (register, nonce, show).
 pub(crate) const SMALL_JSON_BODY_LIMIT: usize = 64 * 1024;
 
 /// The body limit of `prepare-upload`: its size grows with the number of files
 /// (a few hundred bytes each) and a text message is sent inline as `preview`.
-pub(crate) const PREPARE_UPLOAD_BODY_LIMIT: usize = 64 * 1024 * 1024;
+pub(crate) const PREPARE_UPLOAD_BODY_LIMIT: usize = 16 * 1024 * 1024;
+
+/// How long a client may take to send a buffered body, so that it cannot occupy a
+/// connection and memory by sending it slowly.
+const BODY_TIMEOUT: Duration = Duration::from_secs(60);
 
 pub(crate) trait CollectToJson {
     /// Buffers the body, which is refused with `413 Payload Too Large` as soon
@@ -23,7 +28,11 @@ pub(crate) trait CollectToJson {
 
 impl CollectToJson for Incoming {
     async fn collect_limited(self, limit: usize) -> Result<Bytes, AppError> {
-        match Limited::new(self, limit).collect().await {
+        let collected = tokio::time::timeout(BODY_TIMEOUT, Limited::new(self, limit).collect());
+        let Ok(collected) = collected.await else {
+            return Err(AppError::Status(StatusCode::REQUEST_TIMEOUT));
+        };
+        match collected {
             Ok(collected) => Ok(collected.to_bytes()),
             Err(err) if err.is::<LengthLimitError>() => {
                 tracing::warn!("Refusing a request body larger than {limit} bytes");

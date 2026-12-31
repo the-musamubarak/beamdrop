@@ -255,6 +255,11 @@ pub(crate) async fn prepare_upload(
     )
     .await?;
 
+    // Checked again when claiming the slot. This spares reading a large body in vain.
+    if v2.session.lock().await.is_some() {
+        return Err(blocked_error());
+    }
+
     let mut payload = req
         .into_body()
         .collect_to_json::<PrepareUploadRequestDtoV2>(PREPARE_UPLOAD_BODY_LIMIT)
@@ -297,10 +302,7 @@ pub(crate) async fn prepare_upload(
     {
         let mut slot = v2.session.lock().await;
         if slot.is_some() {
-            return Err(AppError::Message(
-                StatusCode::CONFLICT,
-                "Blocked by another session".to_string(),
-            ));
+            return Err(blocked_error());
         }
         *slot = Some(SessionStateV2::Pending(PendingSessionV2 {
             session_id: session_id.clone(),
@@ -385,6 +387,7 @@ pub(crate) async fn prepare_upload(
             session_id: session_id.clone(),
             sender_ip: client_info.ip,
             files,
+            cancel: CancellationToken::new(),
         }));
     }
     pending_guard.disarm();
@@ -421,7 +424,7 @@ pub(crate) async fn upload(
     };
 
     // Validate the request and mark the file as in progress.
-    let file_dto = {
+    let (file_dto, cancelled) = {
         let mut slot = v2.session.lock().await;
         let Some(SessionStateV2::Active(session)) = slot.as_mut() else {
             return Err(invalid_token_error());
@@ -437,7 +440,7 @@ pub(crate) async fn upload(
         }
         file.status = FileStatusV2::InProgress;
         file.attempts = file.attempts.saturating_add(1);
-        file.dto.clone()
+        (file.dto.clone(), session.cancel.clone())
     };
 
     // Marks the file as failed if this request is aborted mid-transfer.
@@ -479,6 +482,7 @@ pub(crate) async fn upload(
         file_size,
         expected_sha256.as_deref(),
         timestamps,
+        cancelled,
     )
     .await;
 
@@ -537,6 +541,7 @@ pub(crate) async fn cancel(
                 Some(SessionStateV2::Active(session))
                     if session.session_id == *session_id && session.sender_ip == client_info.ip =>
                 {
+                    session.cancel.cancel();
                     *slot = None;
                     true
                 }
@@ -574,6 +579,13 @@ fn require_v2(state: &AppState) -> Result<Arc<V2State>, AppError> {
         .v2
         .clone()
         .ok_or(AppError::Status(StatusCode::NOT_FOUND))
+}
+
+fn blocked_error() -> AppError {
+    AppError::Message(
+        StatusCode::CONFLICT,
+        "Blocked by another session".to_string(),
+    )
 }
 
 fn invalid_token_error() -> AppError {

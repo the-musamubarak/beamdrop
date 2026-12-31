@@ -1,7 +1,24 @@
-LocalSend is an open source app to share files and messages between nearby devices using the local wifi network.
-The communication between devices is entirely end-to-end encrypted via HTTPS.
-No Internet required. No tracking*. No ads.
+BeamDrop sends photos, videos, files, text and apps straight to a phone, tablet or computer near you. Everything goes over your Wi-Fi or a phone hotspot, so it uses no mobile data and works without internet.
 
-Currently, this app is available on Android, iOS, macOS, Windows and Linux. You can find all download options on the official homepage.
+THE OTHER PERSON DOES NOT NEED THE APP
+Tap "Connect to any phone" and let them scan the QR code with their camera. A page opens in their browser where they can send files to you or download yours. It works with iPhones and computers too.
 
-*The operating system may still gather usage data.
+MADE TO BE SIMPLE
+• Pick your files, tap a device, done
+• Send whole folders, or many photos at once
+• Photos and videos keep their full quality
+• Received files are saved to your Downloads folder, or a folder you choose
+• Quick Save can accept files automatically from the people you trust
+
+PRIVATE
+• Files go directly between the devices, never through our servers
+• Transfers between two devices with the app are encrypted by default
+• Transfers with a web browser are not encrypted by default, so use a Wi-Fi network you trust. You can add a PIN
+• No account, no ads and no tracking
+
+WORKS WITH LOCALSEND
+BeamDrop can also exchange files with devices that run LocalSend on Android, iOS, Windows, macOS and Linux.
+
+BeamDrop is free and open source. If you like it, you can support it with a donation in the app.
+
+BeamDrop is based on LocalSend by Tien Nam Do (Apache License 2.0). It is not affiliated with or endorsed by the LocalSend project.

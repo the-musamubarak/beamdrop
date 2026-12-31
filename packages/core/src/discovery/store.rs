@@ -13,6 +13,10 @@ use std::time::SystemTime;
 /// dropped beyond this.
 const MAX_LOGS: usize = 100;
 
+/// The most devices kept in the store. Anyone on the network can announce any number of
+/// made-up devices, which must not exhaust the memory.
+const MAX_DEVICES: usize = 1000;
+
 /// A device discovered on the network, as it was observed on one of its
 /// channels.
 #[derive(Clone, Debug)]
@@ -484,13 +488,21 @@ impl DeviceStore {
         {
             Some(index) => index,
             None => {
-                devices.push(StatefulDevice {
+                let unknown = StatefulDevice {
                     device: device.clone(),
                     confirmed: false,
                     verified: false,
                     channels: HashMap::new(),
                     logs: Vec::new(),
-                });
+                };
+                if devices.len() >= MAX_DEVICES {
+                    // Make room by forgetting a device that never answered.
+                    match devices.iter().position(|known| !known.confirmed) {
+                        Some(index) => devices.remove(index),
+                        None => return (None, unknown),
+                    };
+                }
+                devices.push(unknown);
                 devices.len() - 1
             }
         };
@@ -630,6 +642,17 @@ mod tests {
             )
             .0
             .expect("the observation was ignored")
+    }
+
+    #[test]
+    fn test_the_number_of_devices_is_limited() {
+        let store = DeviceStore::new();
+        reach(&store, device("real", "192.168.0.1"));
+        for i in 0..MAX_DEVICES + 10 {
+            fail(&store, device(&format!("fake-{i}"), "192.168.0.2"));
+        }
+        assert_eq!(store.unconfirmed_devices().len(), MAX_DEVICES - 1);
+        assert!(store.by_fingerprint("real").is_some());
     }
 
     fn channel_host(channel: &DeviceChannel) -> &str {

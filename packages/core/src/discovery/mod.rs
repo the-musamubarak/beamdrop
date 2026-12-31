@@ -644,6 +644,9 @@ async fn answer_announcement(
     dial(&state, device, Some(announcement)).await;
 }
 
+/// The most dial-backs running at the same time, as the requests may be made up.
+const MAX_DIAL_BACKS: usize = 64;
+
 /// Dials a device that reached this device's server back on the channel its
 /// request came from, to learn whether that channel also works in the
 /// outbound direction. Runs in the background.
@@ -653,8 +656,11 @@ async fn answer_announcement(
 /// burst.
 fn dial_back(state: Arc<DiscoveryState>, device: DiscoveredDevice) {
     let key = (device.fingerprint.clone(), device.channel.clone());
-    if !state.dialing_back.lock().unwrap().insert(key.clone()) {
-        return;
+    {
+        let mut dialing_back = state.dialing_back.lock().unwrap();
+        if dialing_back.len() >= MAX_DIAL_BACKS || !dialing_back.insert(key.clone()) {
+            return;
+        }
     }
 
     tokio::spawn(async move {

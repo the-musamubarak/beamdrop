@@ -78,6 +78,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        releasePickedFiles()
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             CHANNEL
@@ -109,8 +110,13 @@ class MainActivity : FlutterActivity() {
                 "scanFile" -> handleScanFile(call, result)
 
                 "openContentUri" -> {
-                    openUri(context, call.argument<String>("uri")!!)
-                    result.success(null)
+                    try {
+                        openUri(context, call.argument<String>("uri")!!)
+                        result.success(true)
+                    } catch (e: Exception) {
+                        // No installed app can open it, or it does not exist anymore.
+                        result.success(false)
+                    }
                 }
 
                 "openGallery" -> {
@@ -122,6 +128,8 @@ class MainActivity : FlutterActivity() {
                     onShareIntentReady()
                     result.success(null)
                 }
+
+                "getSplitPackages" -> result.success(getSplitPackages())
 
                 "isAnimationsEnabled" -> {
                     result.success(isAnimationsEnabled())
@@ -165,6 +173,31 @@ class MainActivity : FlutterActivity() {
     @Suppress("DEPRECATION")
     private fun getDownloadsDirectory(): String {
         return Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).absolutePath
+    }
+
+    /// Files picked in an earlier run are not selected anymore, so the access to them is given
+    /// back. Folders (tree URIs) are kept, as one of them may be the save destination.
+    private fun releasePickedFiles() {
+        for (permission in contentResolver.persistedUriPermissions) {
+            if (DocumentsContract.isTreeUri(permission.uri)) {
+                continue
+            }
+            var flags = 0
+            if (permission.isReadPermission) flags = flags or Intent.FLAG_GRANT_READ_URI_PERMISSION
+            if (permission.isWritePermission) flags = flags or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            try {
+                contentResolver.releasePersistableUriPermission(permission.uri, flags)
+            } catch (e: SecurityException) {
+                // Already gone.
+            }
+        }
+    }
+
+    /// The installed apps that consist of several APK files. The main one alone cannot be installed.
+    private fun getSplitPackages(): List<String> {
+        return packageManager.getInstalledApplications(0)
+            .filter { !it.splitSourceDirs.isNullOrEmpty() }
+            .map { it.packageName }
     }
 
     private fun isAnimationsEnabled() : Boolean {

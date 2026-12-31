@@ -64,13 +64,26 @@ Future<bool> requestLocalNetworkPermissionAndroid() async {
   }
 }
 
-Future<void> openContentUri({
+/// Returns false when no installed app can open it.
+Future<bool> openContentUri({
   required String uri,
 }) async {
   _logger.info('Opening content URI: $uri');
-  await _methodChannel.invokeMethod('openContentUri', {
+  final opened = await _methodChannel.invokeMethod<bool>('openContentUri', {
     'uri': uri,
   });
+  return opened ?? false;
+}
+
+/// Returns the package names of installed apps that consist of several APK files.
+/// Sending the main file alone does not give the recipient an installable app.
+Future<Set<String>> getSplitPackagesAndroid() async {
+  try {
+    return (await _methodChannel.invokeListMethod<String>('getSplitPackages') ?? []).toSet();
+  } catch (e) {
+    _logger.warning('Could not get split packages', e);
+    return {};
+  }
 }
 
 /// Tells MainActivity that the Dart side is now subscribed to the share_handler media stream,

@@ -1,3 +1,13 @@
+## 1.2.2 (2026-12-31)
+
+- security: limit PIN guesses from many devices together
+- security: refuse oversized requests, slow connections and floods of made-up devices
+- security: websites can no longer reach the QR screen through a trick with their address
+- fix: cancelling a transfer on the receiving phone stops it immediately
+- fix: say so when no app can open a received file
+- the app list shows which apps cannot be installed on the other phone
+- the privacy policy explains browser transfers and the app list
+
 ## 1.2.1 (2026-12-31)
 
 - security: other apps can no longer overwrite the private files of BeamDrop when sharing to it
