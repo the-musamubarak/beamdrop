@@ -377,8 +377,12 @@ class _Actions extends StatelessWidget {
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 elevation: colorMode == ColorMode.yaru ? 0 : null,
-                backgroundColor: colorMode == ColorMode.yaru ? Theme.of(context).colorScheme.surface : Theme.of(context).colorScheme.error,
-                foregroundColor: colorMode == ColorMode.yaru ? Theme.of(context).colorScheme.onSurface : Theme.of(context).colorScheme.onError,
+                backgroundColor: colorMode == ColorMode.yaru
+                    ? Theme.of(context).colorScheme.surface
+                    : Theme.of(context).colorScheme.secondaryContainer,
+                foregroundColor: colorMode == ColorMode.yaru
+                    ? Theme.of(context).colorScheme.onSurface
+                    : Theme.of(context).colorScheme.onSecondaryContainer,
               ),
               onPressed: decline,
               icon: const Icon(Icons.close),

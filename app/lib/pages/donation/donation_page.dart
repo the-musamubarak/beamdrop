@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:localsend_app/config/brand.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/state/purchase_state.dart';
 import 'package:localsend_app/pages/donation/donation_page_vm.dart';
@@ -106,10 +107,10 @@ class _LinkDonation extends StatelessWidget {
       children: [
         TextButton.icon(
           onPressed: () async {
-            await launchUrl(Uri.parse('https://github.com/sponsors/Tienisto'), mode: LaunchMode.externalApplication);
+            await launchUrl(Uri.parse(Brand.homepage), mode: LaunchMode.externalApplication);
           },
           icon: const Icon(Icons.open_in_new),
-          label: const Text('Github'),
+          label: const Text(Brand.publisher),
         ),
       ],
     );

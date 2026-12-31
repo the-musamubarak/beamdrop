@@ -27,15 +27,15 @@ class BigButton extends StatelessWidget {
     final buttonWidth = width ?? (sizingInformation.isDesktop ? desktopWidth : mobileWidth);
     return SizedBox(
       width: buttonWidth,
-      height: 65.0,
+      height: 76.0,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: filled ? colorScheme.primary : colorScheme.secondaryContainerIfDark,
           foregroundColor: filled ? colorScheme.onPrimary : colorScheme.onSecondaryContainerIfDark,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(20),
           ),
-          padding: const EdgeInsets.only(left: 2, right: 2, top: 10, bottom: 8),
+          padding: const EdgeInsets.only(left: 2, right: 2, top: 14, bottom: 10),
         ),
         onPressed: onTap,
         child: Column(

@@ -177,27 +177,16 @@ class SendTab extends StatelessWidget {
                     child: Text(t.sendTab.nearbyDevices, style: Theme.of(context).textTheme.titleMedium),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const Spacer(),
                 _ScanButton(
                   ips: vm.localIps,
                 ),
-                Tooltip(
-                  message: t.sendTab.manualSending,
-                  child: CustomIconButton(
-                    onPressed: () async => vm.onTapAddress(context),
-                    child: const Icon(Icons.ads_click),
-                  ),
-                ),
-                Tooltip(
-                  message: t.dialogs.favoriteDialog.title,
-                  child: CustomIconButton(
-                    onPressed: () async => await vm.onTapFavorite(context),
-                    child: const Icon(Icons.favorite),
-                  ),
-                ),
-                _SendModeButton(
+                _MoreButton(
                   onSelect: (mode) async => vm.onTapSendMode(context, mode),
+                  onAddress: () async => vm.onTapAddress(context),
+                  onFavorites: () async => vm.onTapFavorite(context),
                 ),
+                const SizedBox(width: 5),
               ],
             ),
             if (vm.nearbyDevices.isEmpty)
@@ -300,7 +289,7 @@ class _CircularPopupButton<T> extends StatelessWidget {
           type: MaterialType.transparency,
           child: DividerTheme(
             data: DividerThemeData(
-              color: Theme.of(context).brightness == Brightness.light ? Colors.teal.shade100 : Colors.grey.shade700,
+              color: Theme.of(context).brightness == Brightness.light ? Theme.of(context).colorScheme.outlineVariant : Colors.grey.shade700,
             ),
             child: PopupMenuButton(
               offset: const Offset(0, 40),
@@ -405,15 +394,18 @@ class _RotatingSyncIcon extends StatelessWidget {
   }
 }
 
-class _SendModeButton extends StatelessWidget {
+/// Holds everything that is not needed for a plain "pick a file, tap a device" transfer.
+class _MoreButton extends StatelessWidget {
   final void Function(SendMode mode) onSelect;
+  final VoidCallback onAddress;
+  final VoidCallback onFavorites;
 
-  const _SendModeButton({required this.onSelect});
+  const _MoreButton({required this.onSelect, required this.onAddress, required this.onFavorites});
 
   @override
   Widget build(BuildContext context) {
     return _CircularPopupButton<int>(
-      tooltip: t.sendTab.sendMode,
+      tooltip: t.settingsTab.advancedSettings,
       onSelected: (mode) async {
         switch (mode) {
           case 0:
@@ -425,12 +417,41 @@ class _SendModeButton extends StatelessWidget {
           case 2:
             onSelect(SendMode.link);
             break;
+          case 3:
+            onFavorites();
+            break;
+          case 4:
+            onAddress();
+            break;
           case -1:
             await showDialog(context: context, builder: (_) => const SendModeHelpDialog());
             break;
         }
       },
       itemBuilder: (_) => [
+        PopupMenuItem(
+          value: 3,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.favorite),
+              const SizedBox(width: 10),
+              Text(t.dialogs.favoriteDialog.title),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 4,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.ads_click),
+              const SizedBox(width: 10),
+              Text(t.sendTab.manualSending),
+            ],
+          ),
+        ),
+        const PopupMenuDivider(),
         PopupMenuItem(
           value: 0,
           child: Row(
@@ -510,7 +531,7 @@ class _SendModeButton extends StatelessWidget {
       ],
       child: const Padding(
         padding: EdgeInsets.all(8),
-        child: Icon(Icons.settings),
+        child: Icon(Icons.more_vert),
       ),
     );
   }

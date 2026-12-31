@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:localsend_app/config/brand.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/provider/device_info_provider.dart';
@@ -8,7 +9,7 @@ import 'package:localsend_app/util/ui/dynamic_colors.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:yaru/yaru.dart' as yaru;
 
-final _borderRadius = BorderRadius.circular(5);
+final _borderRadius = BorderRadius.circular(14);
 
 ThemeData getTheme(ColorMode colorMode, Color customColor, Brightness brightness, DynamicColors? dynamicColors, {required bool isTv}) {
   final theme = colorMode == ColorMode.yaru ? _getYaruTheme(brightness) : _getLocalSendTheme(colorMode, customColor, brightness, dynamicColors);
@@ -68,8 +69,14 @@ ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness 
       enabledBorder: colorScheme.brightness == Brightness.light ? lightInputBorder : darkInputBorder,
       contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
     ),
+    cardTheme: CardThemeData(
+      elevation: 0,
+      color: colorScheme.surfaceContainerHigh,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
+        elevation: 0,
         foregroundColor: colorScheme.brightness == Brightness.dark ? Colors.white : null,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
@@ -166,11 +173,55 @@ ThemeData _withFocusRing(ThemeData theme) {
   );
 }
 
-ColorScheme _determineColorScheme(ColorMode mode, Color customColor, Brightness brightness, DynamicColors? dynamicColors) {
-  final defaultColorScheme = ColorScheme.fromSeed(
-    seedColor: Colors.teal,
+/// Orange accents on neutral (light) or navy (dark) surfaces, matching the logo.
+ColorScheme _brandColorScheme(Brightness brightness) {
+  final base = ColorScheme.fromSeed(
+    seedColor: Brand.seedColor,
     brightness: brightness,
+    dynamicSchemeVariant: DynamicSchemeVariant.vibrant,
   );
+  return switch (brightness) {
+    Brightness.light => base.copyWith(
+      primary: const Color(0xFFCF3F1C),
+      onPrimary: Colors.white,
+      primaryContainer: const Color(0xFFFFDDD3),
+      secondaryContainer: const Color(0xFFE3E7F6),
+      onSecondaryContainer: const Color(0xFF121838),
+      surface: const Color(0xFFFAFAFD),
+      onSurface: const Color(0xFF121838),
+      onSurfaceVariant: const Color(0xFF50566F),
+      surfaceContainerLowest: Colors.white,
+      surfaceContainerLow: const Color(0xFFF3F4FA),
+      surfaceContainer: const Color(0xFFF0F2F9),
+      surfaceContainerHigh: const Color(0xFFEFF1F8),
+      surfaceContainerHighest: const Color(0xFFE3E6F0),
+      outline: const Color(0xFF767C94),
+      outlineVariant: const Color(0xFFC9CDDC),
+      surfaceTint: Colors.transparent,
+    ),
+    Brightness.dark => base.copyWith(
+      primary: const Color(0xFFFF8A6E),
+      onPrimary: const Color(0xFF3D0D00),
+      primaryContainer: const Color(0xFF5A2415),
+      secondaryContainer: const Color(0xFF2B3360),
+      onSecondaryContainer: const Color(0xFFE3E7F6),
+      surface: const Color(0xFF0E1226),
+      onSurface: const Color(0xFFE8EAF4),
+      onSurfaceVariant: const Color(0xFFB4B9CE),
+      surfaceContainerLowest: const Color(0xFF090C1B),
+      surfaceContainerLow: const Color(0xFF14192F),
+      surfaceContainer: const Color(0xFF181D36),
+      surfaceContainerHigh: const Color(0xFF1C2240),
+      surfaceContainerHighest: const Color(0xFF262D4E),
+      outline: const Color(0xFF868CA6),
+      outlineVariant: const Color(0xFF3B4263),
+      surfaceTint: Colors.transparent,
+    ),
+  };
+}
+
+ColorScheme _determineColorScheme(ColorMode mode, Color customColor, Brightness brightness, DynamicColors? dynamicColors) {
+  final defaultColorScheme = _brandColorScheme(brightness);
 
   final colorScheme = switch (mode) {
     ColorMode.system => brightness == Brightness.light ? dynamicColors?.light : dynamicColors?.dark,

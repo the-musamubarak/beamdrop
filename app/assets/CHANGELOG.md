@@ -1,3 +1,11 @@
+## 1.0.0 (2026-12-31)
+
+First BeamDrop release, based on LocalSend 1.19.2.
+
+- feat: new BeamDrop look, logo and colors
+- feat: simpler send screen, with extra options in one menu
+- feat: shorter settings list, with rarely used options under advanced settings
+
 ## 1.19.2 (2026-12-14)
 
 macOS only update.
