@@ -1,10 +1,6 @@
 # AGENTS.md
 
-LocalSend disallows AI generated contributions unless:
-
-- they are bug fixes or
-- very small or
-- you prove your expertise in your field
+BeamDrop is a fork of LocalSend. Do not submit AI-generated changes from here to the LocalSend project, which restricts them.
 
 This file provides guidance to LLMs when working with code in this repository.
 
