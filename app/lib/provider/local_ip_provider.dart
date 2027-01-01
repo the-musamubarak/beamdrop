@@ -69,11 +69,17 @@ class InitLocalIpAction extends ReduxAction<LocalIpService, NetworkState> {
 class FetchLocalIpAction extends AsyncReduxAction<LocalIpService, NetworkState> {
   @override
   Future<NetworkState> reduce() async {
+    final localIps = await _getIp(
+      whitelist: notifier._settingsService.state.networkWhitelist,
+      blacklist: notifier._settingsService.state.networkBlacklist,
+    );
+    if (state.initialized && const ListEquality<String>().equals(state.localIps, localIps)) {
+      return state;
+    }
+
+    _logger.info('Network state: $localIps');
     return NetworkState(
-      localIps: await _getIp(
-        whitelist: notifier._settingsService.state.networkWhitelist,
-        blacklist: notifier._settingsService.state.networkBlacklist,
-      ),
+      localIps: localIps,
       initialized: true,
     );
   }
@@ -102,9 +108,7 @@ Future<List<String>> _getIp({
           .where((ip) => !ip.contains(':')) // ignore IPv6 for now
           .toList();
 
-  final addresses = rankIpAddresses(nativeResult, ip);
-  _logger.info('Network state: $addresses');
-  return addresses;
+  return rankIpAddresses(nativeResult, ip);
 }
 
 final _cellularInterface = RegExp(r'^(v4-)?(rmnet|r_rmnet|ccmni|pdp|clat)');

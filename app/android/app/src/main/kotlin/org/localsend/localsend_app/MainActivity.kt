@@ -9,10 +9,12 @@ import android.content.pm.PackageManager
 import android.database.Cursor
 import android.media.MediaScannerConnection
 import android.net.Uri
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.Settings
+import android.util.Log
 import android.webkit.MimeTypeMap
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -46,6 +48,31 @@ class MainActivity : FlutterActivity() {
     /// replay them through the regular plugin path.
     private val pendingShareIntents = mutableListOf<Intent>()
     private var shareIntentReady = false
+
+    /// Android drops multicast packets to save power unless an app holds this lock.
+    private val multicastLock: WifiManager.MulticastLock? by lazy {
+        (applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager)
+            ?.createMulticastLock("beamdrop:discovery")
+            ?.apply { setReferenceCounted(false) }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        try {
+            multicastLock?.acquire()
+        } catch (e: RuntimeException) {
+            Log.w("BeamDrop", "Could not acquire the multicast lock", e)
+        }
+    }
+
+    override fun onStop() {
+        try {
+            multicastLock?.release()
+        } catch (e: RuntimeException) {
+            Log.w("BeamDrop", "Could not release the multicast lock", e)
+        }
+        super.onStop()
+    }
 
     override fun onNewIntent(intent: Intent) {
         if (!shareIntentReady && (intent.action == Intent.ACTION_SEND || intent.action == Intent.ACTION_SEND_MULTIPLE)) {

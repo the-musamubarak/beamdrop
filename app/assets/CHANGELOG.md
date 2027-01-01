@@ -1,3 +1,9 @@
+## 1.3.0 (2027-01-01)
+
+- nearby devices are found faster on Android
+- BeamDrop notices when you turn on a hotspot or join another Wi-Fi while it is open
+- the search repeats by itself until a device is found
+
 ## 1.2.5 (2027-01-01)
 
 - BeamDrop no longer needs the permission to see all apps. The app list shows the apps you can open from the home screen
