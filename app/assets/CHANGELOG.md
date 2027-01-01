@@ -1,3 +1,7 @@
+## 1.2.4 (2027-01-01)
+
+- BeamDrop no longer needs the permission to see all apps. The app list shows the apps you can open from the home screen
+
 ## 1.2.3 (2027-01-01)
 
 - donations are hidden for now

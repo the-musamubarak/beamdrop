@@ -10,7 +10,6 @@
 
     <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
 
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Added by flutter_foreground_task, but the app never starts at boot. -->
@@ -107,4 +106,13 @@
             android:name="flutterEmbedding"
             android:value="2" />
     </application>
+
+    <!-- The app picker lists the apps that can be opened from the home screen.
+         This avoids QUERY_ALL_PACKAGES, which Google Play restricts. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 </manifest>

@@ -47,10 +47,6 @@ Category: Tools. The contact email is shown publicly, so use a business address.
 
 Google reviews these by hand and can refuse them. Each answer describes what the app does today.
 
-**See all apps (QUERY_ALL_PACKAGES)**
-
-> The core purpose of BeamDrop is peer-to-peer file sharing. Users can send an installed app to a nearby device. To let them choose any app, BeamDrop shows the list of installed apps. The list is only displayed on the device. It is never uploaded, shared or used for ads or analytics.
-
 **Install apps (REQUEST_INSTALL_PACKAGES)**
 
 > The core purpose of BeamDrop is peer-to-peer file sharing. When a user receives an APK file from a nearby device and taps to open it, Android asks the user to confirm the installation. BeamDrop never installs anything by itself and does not update itself.
@@ -65,7 +61,7 @@ Google reviews these by hand and can refuse them. Each answer describes what the
 
 This one needs a video link. Record the screen, upload it to YouTube as unlisted, and show: open BeamDrop, accept a large video from another phone, press the home button, pull down the notifications to show the progress, and open the finished file.
 
-**If Google refuses one:** the app also works without the first three, with fewer features. Remove the feature, not only the form.
+**If Google refuses one:** the app also works without the first two, with fewer features. Remove the feature, not only the form.
 
 ## 6. Donations (off for now)
 
@@ -73,7 +69,7 @@ Donations are hidden in the app. Do not create products or a payments profile: G
 
 ## 7. Upload
 
-1. Testing, Closed testing, create a track, and upload `BeamDrop-1.2.3-playstore.aab`.
+1. Testing, Closed testing, create a track, and upload `BeamDrop-1.2.4-playstore.aab`.
 2. Release notes: copy the newest entry of `app/assets/CHANGELOG.md`.
 3. Invite the testers. They need to join with the link and install the app from Google Play.
 4. When the 14 days are over, apply for production access. With an organization account, publish to production directly once your own test is fine.

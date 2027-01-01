@@ -93,20 +93,12 @@ class _ApkPickerPageState extends State<ApkPickerPage> with Refena {
                   checked: !apkParams.includeSystemApps,
                   child: Text(t.apkPickerPage.excludeSystemApps),
                 ),
-                CheckedPopupMenuItem<int>(
-                  value: 1,
-                  checked: apkParams.onlyAppsWithLaunchIntent,
-                  child: Text(t.apkPickerPage.excludeAppsWithoutLaunchIntent),
-                ),
               ];
             },
             onSelected: (value) {
               switch (value) {
                 case 0:
                   ref.notifier(apkSearchParamProvider).setState((old) => old.copyWith(includeSystemApps: !old.includeSystemApps));
-                  break;
-                case 1:
-                  ref.notifier(apkSearchParamProvider).setState((old) => old.copyWith(onlyAppsWithLaunchIntent: !old.onlyAppsWithLaunchIntent));
                   break;
               }
             },
