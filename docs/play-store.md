@@ -9,7 +9,7 @@ Sign up at https://play.google.com/console (one-time fee, identity check).
 - An **organization** account does not need the test with 12 people, but Google asks for proof that the business exists.
 - A new **personal** account must run a closed test first: at least 12 people opted in for 14 days in a row. See [Google's rules](https://support.google.com/googleplay/android-developer/answer/14151465).
 
-To receive donations, also create a payments profile in the Play Console and check that your country is supported.
+Use Zorbit Technology as the developer name. It can differ from your legal name, which Google also shows, together with your country and developer email.
 
 ## 2. Create the app
 
@@ -67,22 +67,13 @@ This one needs a video link. Record the screen, upload it to YouTube as unlisted
 
 **If Google refuses one:** the app also works without the first three, with fewer features. Remove the feature, not only the form.
 
-## 6. Donations
+## 6. Donations (off for now)
 
-Under Monetize with Play, create four one-time products. The IDs must match exactly:
-
-| Product ID | Name |
-| --- | --- |
-| `beamdrop_android_donate_5` | Small donation |
-| `beamdrop_android_donate_10` | Medium donation |
-| `beamdrop_android_donate_20` | Large donation |
-| `beamdrop_android_donate_50` | Very large donation |
-
-Choose the prices yourself and activate them. The app shows the prices from Google. Until then, the donate buttons are disabled.
+Donations are hidden in the app. Do not create products or a payments profile: Google shows the full address of personal accounts that earn money on Google Play. To turn donations on later, see `donationsEnabled` in `app/lib/config/brand.dart`. The product IDs are in `app/lib/model/state/purchase_state.dart`.
 
 ## 7. Upload
 
-1. Testing, Closed testing, create a track, and upload `BeamDrop-1.2.2-playstore.aab`.
+1. Testing, Closed testing, create a track, and upload `BeamDrop-1.2.3-playstore.aab`.
 2. Release notes: copy the newest entry of `app/assets/CHANGELOG.md`.
 3. Invite the testers. They need to join with the link and install the app from Google Play.
 4. When the 14 days are over, apply for production access. With an organization account, publish to production directly once your own test is fine.

@@ -19,6 +19,6 @@ PRIVATE
 WORKS WITH LOCALSEND
 BeamDrop can also exchange files with devices that run LocalSend on Android, iOS, Windows, macOS and Linux.
 
-BeamDrop is free and open source. If you like it, you can support it with a donation in the app.
+BeamDrop is free and open source.
 
 BeamDrop is based on LocalSend by Tien Nam Do (Apache License 2.0). It is not affiliated with or endorsed by the LocalSend project.

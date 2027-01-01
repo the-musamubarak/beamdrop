@@ -16,6 +16,9 @@
     <!-- Added by flutter_foreground_task, but the app never starts at boot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
 
+    <!-- Added by in_app_purchase. Donations are turned off, see Brand.donationsEnabled. -->
+    <uses-permission android:name="com.android.vending.BILLING" tools:node="remove" />
+
     <!-- Android 17+ blocks local network traffic without this runtime permission. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 

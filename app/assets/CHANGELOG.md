@@ -1,3 +1,7 @@
+## 1.2.3 (2027-01-01)
+
+- donations are hidden for now
+
 ## 1.2.2 (2026-12-31)
 
 - security: limit PIN guesses from many devices together

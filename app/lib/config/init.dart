@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
+import 'package:localsend_app/config/brand.dart';
 import 'package:localsend_app/config/refena.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/assets.gen.dart';
@@ -341,7 +342,7 @@ Future<void> postInit(BuildContext context, Ref ref, bool appStart) async {
   await ref.read(persistenceProvider).setWhatsNew(version);
 
   // [FOSS_REMOVE_START]
-  if (checkPlatformSupportPayment()) {
+  if (Brand.donationsEnabled && checkPlatformSupportPayment()) {
     // ignore: unawaited_futures
     ref.redux(purchaseProvider).dispatchAsync(InitPurchaseStream());
   }

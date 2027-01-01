@@ -33,10 +33,6 @@ const _sections = [
         'apps only to show it to you when you choose to send an app. This list never leaves your device.',
   ),
   (
-    'Donations',
-    'Donations are optional and are processed by the app store. We do not receive your payment details.',
-  ),
-  (
     'Children',
     'The app does not collect data from anyone, including children.',
   ),

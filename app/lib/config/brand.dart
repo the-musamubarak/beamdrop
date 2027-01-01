@@ -6,6 +6,11 @@ abstract final class Brand {
   static const publisher = 'Zorbit Technology';
   static const homepage = 'https://www.zorbittechnology.com.ng';
 
+  /// Whether users can donate through the app store.
+  /// When turning this on, also remove the `tools:node="remove"` of the BILLING permission
+  /// in AndroidManifest.xml and mention donations in the privacy policy and the store listing.
+  static const donationsEnabled = false;
+
   /// Seed of the default color scheme.
   static const seedColor = Color(0xFFFF6240);
 

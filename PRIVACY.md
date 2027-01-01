@@ -1,6 +1,6 @@
 # BeamDrop privacy policy
 
-Last updated: 31 December 2026
+Last updated: 1 January 2027
 
 This policy covers the BeamDrop app for Android, published by Zorbit Technology.
 
@@ -23,10 +23,6 @@ Nothing. We run no analytics, advertising or tracking in this app. Settings, fav
 ## Photos, files and installed apps
 
 The app reads photos, videos and files so that you can choose which ones to send. It reads the list of installed apps only to show it to you when you choose to send an app. This list never leaves your device.
-
-## Donations
-
-Donations are optional and are processed by the app store. We do not receive your payment details.
 
 ## Children
 
