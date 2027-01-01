@@ -69,7 +69,7 @@ Donations are hidden in the app. Do not create products or a payments profile: G
 
 ## 7. Upload
 
-1. Testing, Closed testing, create a track, and upload `BeamDrop-1.2.4-playstore.aab`.
+1. Testing, Closed testing, create a track, and upload `BeamDrop-1.2.5-playstore.aab`.
 2. Release notes: copy the newest entry of `app/assets/CHANGELOG.md`.
 3. Invite the testers. They need to join with the link and install the app from Google Play.
 4. When the 14 days are over, apply for production access. With an organization account, publish to production directly once your own test is fine.

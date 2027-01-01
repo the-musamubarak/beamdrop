@@ -1,4 +1,4 @@
-## 1.2.4 (2027-01-01)
+## 1.2.5 (2027-01-01)
 
 - BeamDrop no longer needs the permission to see all apps. The app list shows the apps you can open from the home screen
 
